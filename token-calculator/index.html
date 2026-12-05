@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM Token & API Cost Calculator | xyzstudio</title>
+    <meta name="description" content="Free online token counter and API cost calculator for all major LLMs: GPT, Claude, Gemini, DeepSeek and more. Calculate real-time pricing and compare costs across models.">
+    <meta name="keywords" content="LLM token calculator, API cost calculator, GPT pricing, Claude token cost, AI API price comparison">
+    <meta name="author" content="xyzstudio.cc">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="xyzstudio">
+    <meta property="og:title" content="LLM Token & API Cost Calculator | xyzstudio">
+    <meta property="og:description" content="Count tokens and estimate API costs across GPT, Claude, Gemini, DeepSeek, and GLM with up-to-date pricing and a browser-local calculator.">
+    <meta property="og:url" content="https://xyzstudio.cc/token-calculator/">
+    
+    <!-- 外部依赖 CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/js-tiktoken@1.0.12/dist/index.min.js"></script>
+    
+    <!-- Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#10b981',
+                        dark: '#0f172a',
+                        card: '#1e293b',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .card-shadow {
+                box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            }
+        }
+    </style>
+</head>
+<body class="bg-dark text-gray-100 min-h-screen flex flex-col">
+
+    <!-- ========== 顶部导航 ========== -->
+    <header class="border-b border-gray-800 bg-dark/80 backdrop-blur-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center gap-3">
+            <div class="flex min-w-0 items-center gap-2">
+                <h1 class="truncate text-base font-bold text-white sm:text-xl" data-i18n="navTitle">LLM Token Cost Calculator</h1>
+            </div>
+            <div class="flex shrink-0 items-center">
+                <div id="langToggle" class="inline-flex items-center gap-0.5 rounded-full border border-gray-700 bg-gray-900 p-0.5" role="group" aria-label="Language switch">
+                    <button type="button" data-lang="en" aria-pressed="true" class="rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-white transition-all duration-200 sm:px-3 sm:text-sm">EN</button>
+                    <button type="button" data-lang="zh" aria-pressed="false" class="rounded-full bg-transparent px-2.5 py-1 text-xs font-medium text-gray-400 transition-all duration-200 sm:px-3 sm:text-sm">中文</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========== 主体内容 ========== -->
+    <main class="flex-1 container mx-auto px-4 py-8">
+        
+        <!-- 标题区 -->
+        <div class="text-center mb-10 max-w-4xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold mb-3" data-i18n="heroTitle">Calculate API Cost Instantly</h2>
+            <p class="text-gray-400 text-lg" data-i18n="heroSubtitle">Count tokens and estimate API costs across all major large language models</p>
+        </div>
+
+        <div class="max-w-4xl mx-auto space-y-8">
+            
+            <!-- ===== 模块1：文本输入与Token统计 ===== -->
+            <section class="bg-card rounded-xl p-6 card-shadow transition-colors duration-300">
+                <label class="block text-sm font-medium text-gray-300 mb-2" data-i18n="inputLabel">Input Text / Code</label>
+                <textarea 
+                    id="inputText" 
+                    rows="6" 
+                    class="w-full bg-gray-900 border border-gray-700 rounded-lg p-4 text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none transition-all"
+                    placeholder="Paste your text here to count tokens..."
+                    data-i18n-placeholder="inputPlaceholder"
+                ></textarea>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-5">
+                    <div class="bg-gray-900 rounded-lg p-3 text-center">
+                        <div class="text-2xl font-bold text-primary" id="charCount">0</div>
+                        <div class="text-xs text-gray-400 mt-1" data-i18n="statChars">Characters</div>
+                    </div>
+                    <div class="bg-gray-900 rounded-lg p-3 text-center">
+                        <div class="text-2xl font-bold text-primary" id="wordCount">0</div>
+                        <div class="text-xs text-gray-400 mt-1" data-i18n="statWords">Words</div>
+                    </div>
+                    <div class="bg-gray-900 rounded-lg p-3 text-center">
+                        <div class="text-2xl font-bold text-primary" id="inputTokens">0</div>
+                        <div class="text-xs text-gray-400 mt-1" data-i18n="statInputTokens">Input Tokens</div>
+                    </div>
+                    <div class="bg-gray-900 rounded-lg p-3 text-center">
+                        <div class="text-2xl font-bold text-primary" id="outputTokens">0</div>
+                        <div class="text-xs text-gray-400 mt-1" data-i18n="statOutputTokens">Est. Output Tokens</div>
+                    </div>
+                </div>
+
+                <div class="mt-5">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">
+                        <span data-i18n="multiplierLabel">Output Token Multiplier</span>: <span id="multiplierValue" class="text-primary">1.0x</span>
+                    </label>
+                    <input 
+                        type="range" 
+                        id="outputMultiplier" 
+                        min="0.5" 
+                        max="3" 
+                        step="0.1" 
+                        value="1" 
+                        class="w-full accent-primary transition-all duration-200"
+                    >
+                </div>
+            </section>
+
+            <!-- ===== 模块2：模型选择与成本计算 ===== -->
+            <section class="bg-card rounded-xl p-6 card-shadow transition-colors duration-300">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2" data-i18n="selectModel">Select Model</label>
+                        <select 
+                            id="modelSelect" 
+                            class="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-gray-100 focus:ring-2 focus:ring-primary outline-none transition-all"
+                        >
+                            <!-- 模型选项由JS动态生成 -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2" data-i18n="costPerCall">Cost Per Call</label>
+                        <div class="text-3xl font-bold text-secondary" id="singleCost">$0.0000</div>
+                    </div>
+                </div>
+
+                <!-- 批量测算 -->
+                <div class="mt-6 pt-6 border-t border-gray-700">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">
+                        <span data-i18n="callsEstimate">Monthly Cost Estimate</span> (<span data-i18n="callsPerDay">Calls per Day</span>: <span id="callsValue" class="text-primary">1000</span>)
+                    </label>
+                    <input 
+                        type="range" 
+                        id="callsPerDay" 
+                        min="10" 
+                        max="10000" 
+                        step="10" 
+                        value="1000" 
+                        class="w-full accent-primary mb-4 transition-all duration-200"
+                    >
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="bg-gray-900 rounded-lg p-3 text-center">
+                            <div class="text-xl font-bold text-white" id="dailyCost">$0.00</div>
+                            <div class="text-xs text-gray-400 mt-1" data-i18n="daily">Daily</div>
+                        </div>
+                        <div class="bg-gray-900 rounded-lg p-3 text-center">
+                            <div class="text-xl font-bold text-white" id="monthlyCost">$0.00</div>
+                            <div class="text-xs text-gray-400 mt-1" data-i18n="monthly">Monthly</div>
+                        </div>
+                        <div class="bg-gray-900 rounded-lg p-3 text-center">
+                            <div class="text-xl font-bold text-white" id="yearlyCost">$0.00</div>
+                            <div class="text-xs text-gray-400 mt-1" data-i18n="yearly">Yearly</div>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button id="copyCostBtn" type="button"
+                            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border border-gray-700 bg-gray-900 text-gray-300 hover:border-primary hover:text-white transition-all duration-200">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                            </svg>
+                            <span data-i18n="copySummary">Copy Summary</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== 模块3：定价依据与计算规则（权威性核心） ===== -->
+            <section class="bg-blue-900/20 border border-blue-800/50 rounded-xl p-5 transition-colors duration-300">
+                <h3 class="font-semibold text-blue-300 mb-3" data-i18n="pricingBasisTitle">📌 Pricing Basis & Calculation Rules</h3>
+                <p class="text-sm font-semibold text-primary mb-3" data-i18n="pricingUpdatedTop">📊 Data last updated: December 3, 2026</p>
+                <ul class="text-sm text-gray-300 space-y-2 list-disc list-inside">
+                    <li data-i18n="pricingRule2">Billed separately for input tokens and output tokens; cache discounts apply per vendor policy</li>
+                    <li data-i18n="pricingRule3">Token counts are estimated using official tokenization rules. Actual charges may vary, please refer to official billing.</li>
+                    <li data-i18n="pricingRule4">All calculations run locally in your browser. No text is uploaded to any server.</li>
+                </ul>
+                <p class="mt-3 text-sm italic text-blue-200/80" data-i18n="pricingRule5">Scores are editorial estimates for comparison only and are pending benchmark verification.</p>
+            </section>
+
+            <!-- ===== 模块4：模型详情卡片（阶段3开发） ===== -->
+            <section>
+                <h2 class="text-2xl font-bold mb-6" data-i18n="modelDetailsTitle">Model Details & Comparison</h2>
+                <div id="modelCard" class="bg-card rounded-xl p-6 card-shadow transition-colors duration-300">
+                    <p class="text-gray-400 text-center py-8" data-i18n="modelCardPlaceholder">Select a model to view detailed information</p>
+                </div>
+            </section>
+
+            <!-- ===== 模块5：FAQ（SEO长尾） ===== -->
+            <section>
+                <h2 class="text-2xl font-bold mb-6" data-i18n="faqTitle">FAQ</h2>
+                <div class="space-y-4">
+                    <div class="bg-card rounded-lg p-5 card-shadow transition-colors duration-300">
+                        <h3 class="font-semibold mb-2" data-i18n="faqQ1">What is a token?</h3>
+                        <p class="text-gray-400 text-sm" data-i18n="faqA1">Tokens are the basic units that LLMs process text with. Roughly 1000 tokens ≈ 750 English words ≈ 500 Chinese characters.</p>
+                    </div>
+                    <div class="bg-card rounded-lg p-5 card-shadow transition-colors duration-300">
+                        <h3 class="font-semibold mb-2" data-i18n="faqQ2">Why do different models have different token counts?</h3>
+                        <p class="text-gray-400 text-sm" data-i18n="faqA2">Each model uses its own tokenization algorithm, resulting in slightly different token counts for the same text.</p>
+                    </div>
+                    <div class="bg-card rounded-lg p-5 card-shadow transition-colors duration-300">
+                        <h3 class="font-semibold mb-2" data-i18n="faqQ3">How often is pricing updated?</h3>
+                        <p class="text-gray-400 text-sm" data-i18n="faqA3">Pricing data is reviewed and updated monthly, or immediately when vendors announce official pricing changes.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ========== 页脚 ========== -->
+    <footer class="border-t border-gray-800 py-6 mt-8">
+        <div class="container mx-auto px-4 text-center text-gray-500 text-sm">
+            <p data-i18n="footerText">© 2026 xyzstudio.cc | Neutral third-party LLM API cost reference tool</p>
+        </div>
+    </footer>
+
+    <!-- ========== JavaScript 逻辑 ========== -->
+    <script>
+        // ==============================================
+        // 阶段1已完成：基础数据与页面初始化
+        // ==============================================
+
+        // ---------- 模型定价数据库（2026-12-03 官方最新校验） ----------
+        // 单价单位：USD 或 CNY / 百万Token；cachePrice 为 null 表示该模型暂无缓存命中价
+        const MODEL_PRICING = [
+            {
+                id: "gpt-6-2-astra",
+                vendor: "OpenAI",
+                name: "GPT-6.2 Astra",
+                currency: "USD",
+                inputPrice: 8.00,
+                outputPrice: 40.00,
+                cachePrice: 0.80,
+                contextWindow: "1.05M",
+                category: "Flagship",
+                tags: ["Reasoning", "Flagship", "Agentic"],
+                scores: { accuracy: 4.9, speed: 4.0, value: 3.6, stability: 4.8, chinese: 4.4 },
+                description: "OpenAI's flagship model for demanding reasoning, complex agentic workflows, and high-stakes decisions that require maximum accuracy and reliability."
+            },
+            {
+                id: "gpt-6-2-sol",
+                vendor: "OpenAI",
+                name: "GPT-6.2 Sol",
+                currency: "USD",
+                inputPrice: 2.00,
+                outputPrice: 10.00,
+                cachePrice: 0.20,
+                contextWindow: "1.05M",
+                category: "General Purpose",
+                tags: ["Balanced", "Enterprise", "General"],
+                scores: { accuracy: 4.7, speed: 4.4, value: 4.3, stability: 4.8, chinese: 4.4 },
+                description: "A balanced general-purpose workhorse for enterprise chat, content generation, and everyday automation at predictable, moderate cost."
+            },
+            {
+                id: "gpt-6-1-terra",
+                vendor: "OpenAI",
+                name: "GPT-6.1 Terra",
+                currency: "USD",
+                inputPrice: 1.00,
+                outputPrice: 5.00,
+                cachePrice: 0.05,
+                contextWindow: "1.05M",
+                category: "Cost Efficient",
+                tags: ["High Speed", "Batch", "Automation"],
+                scores: { accuracy: 4.4, speed: 4.6, value: 4.7, stability: 4.6, chinese: 4.2 },
+                description: "A cost-efficient, high-throughput model built for reliable batch processing, large-scale automation, and latency-sensitive production workloads."
+            },
+            {
+                id: "gpt-6-luna",
+                vendor: "OpenAI",
+                name: "GPT-6 Luna",
+                currency: "USD",
+                inputPrice: 0.10,
+                outputPrice: 0.50,
+                cachePrice: 0.01,
+                contextWindow: "1.05M",
+                category: "Fast & Light",
+                tags: ["High Speed", "Cost Efficient", "Lightweight"],
+                scores: { accuracy: 3.9, speed: 4.9, value: 4.9, stability: 4.5, chinese: 4.0 },
+                description: "An ultra-fast, low-cost model for lightweight tasks such as routing, simple extraction, and high-volume background processing."
+            },
+            {
+                id: "gpt-5-4-mini",
+                vendor: "OpenAI",
+                name: "GPT-5.4 mini",
+                currency: "USD",
+                inputPrice: 0.75,
+                outputPrice: 4.50,
+                cachePrice: 0.075,
+                contextWindow: "128k",
+                category: "Fast & Light",
+                tags: ["Code", "Subagent", "Lightweight"],
+                scores: { accuracy: 4.2, speed: 4.7, value: 4.5, stability: 4.5, chinese: 4.1 },
+                description: "A compact coding model designed for subagents, IDE assistance, and fast iterative development without sacrificing practical accuracy."
+            },
+            {
+                id: "claude-fable-5-2",
+                vendor: "Anthropic",
+                name: "Claude Fable 5.2",
+                currency: "USD",
+                inputPrice: 8.00,
+                outputPrice: 40.00,
+                cachePrice: 0.20,
+                contextWindow: "200k",
+                category: "Flagship",
+                tags: ["Flagship", "Reasoning", "Long-Horizon Agent"],
+                scores: { accuracy: 4.9, speed: 4.0, value: 3.5, stability: 4.7, chinese: 4.3 },
+                description: "Anthropic's flagship model for long-horizon agents, deep reasoning, and complex multi-step tasks that demand sustained coherence and precision."
+            },
+            {
+                id: "claude-opus-5-5",
+                vendor: "Anthropic",
+                name: "Claude Opus 5.5",
+                currency: "USD",
+                inputPrice: 4.00,
+                outputPrice: 20.00,
+                cachePrice: 0.20,
+                contextWindow: "200k",
+                category: "Flagship",
+                tags: ["Agentic Coding", "Knowledge Work", "Long Document"],
+                scores: { accuracy: 4.8, speed: 4.2, value: 3.9, stability: 4.8, chinese: 4.3 },
+                description: "A flagship knowledge-work model excelling at agentic coding, long-document analysis, and professional tasks requiring careful, reliable judgment."
+            },
+            {
+                id: "claude-sonnet-5-5",
+                vendor: "Anthropic",
+                name: "Claude Sonnet 5.5",
+                currency: "USD",
+                inputPrice: 2.00,
+                outputPrice: 10.00,
+                cachePrice: 0.10,
+                contextWindow: "200k",
+                category: "General Purpose",
+                tags: ["Balanced", "Code", "General"],
+                scores: { accuracy: 4.7, speed: 4.5, value: 4.5, stability: 4.8, chinese: 4.2 },
+                description: "A balanced everyday model combining strong coding, reliable general reasoning, and long-context support for production applications at scale."
+            },
+            {
+                id: "claude-haiku-5-5",
+                vendor: "Anthropic",
+                name: "Claude Haiku 5.5",
+                currency: "USD",
+                inputPrice: 0.10,
+                outputPrice: 0.50,
+                cachePrice: 0.01,
+                contextWindow: "200k",
+                category: "Fast & Light",
+                tags: ["Low Latency", "Classification", "Routing"],
+                scores: { accuracy: 4.0, speed: 5.0, value: 4.9, stability: 4.6, chinese: 4.0 },
+                description: "A low-latency model optimized for high-volume classification, routing, and lightweight agent steps where speed and cost matter most.",
+                pricingNote: "Rates apply to prompts up to 100k tokens; longer prompts are billed at $0.50 / $2.50."
+            },
+            {
+                id: "gemini-3-1-pro",
+                vendor: "Google",
+                name: "Gemini 3.1 Pro",
+                currency: "USD",
+                inputPrice: 2.00,
+                outputPrice: 12.00,
+                cachePrice: null,
+                contextWindow: "1M",
+                category: "Flagship",
+                tags: ["Multimodal", "Long Context", "Reasoning"],
+                scores: { accuracy: 4.6, speed: 4.3, value: 4.1, stability: 4.4, chinese: 4.1 },
+                description: "A flagship multimodal model for long-context reasoning, document understanding, and complex tasks spanning text, images, and structured data."
+            },
+            {
+                id: "gemini-3-8-flash",
+                vendor: "Google",
+                name: "Gemini 3.8 Flash",
+                currency: "USD",
+                inputPrice: 0.75,
+                outputPrice: 3.75,
+                cachePrice: 0.075,
+                contextWindow: "1M",
+                category: "General Purpose",
+                tags: ["Agentic", "Multimodal", "Scale"],
+                scores: { accuracy: 4.4, speed: 4.6, value: 4.6, stability: 4.4, chinese: 4.1 },
+                description: "A fast, scalable multimodal model built for agentic workflows, high-volume production traffic, and responsive user-facing applications."
+            },
+            {
+                id: "gemini-3-1-flash-lite",
+                vendor: "Google",
+                name: "Gemini 3.1 Flash-Lite",
+                currency: "USD",
+                inputPrice: 0.25,
+                outputPrice: 1.50,
+                cachePrice: null,
+                contextWindow: "1M",
+                category: "Fast & Light",
+                tags: ["High Volume", "Cost Efficient", "Lightweight"],
+                scores: { accuracy: 3.9, speed: 4.8, value: 4.8, stability: 4.3, chinese: 3.9 },
+                description: "An inexpensive, lightweight multimodal model for high-volume classification, extraction, and simple tasks where minimal latency is essential."
+            },
+            {
+                id: "deepseek-v4-pro",
+                vendor: "DeepSeek",
+                name: "DeepSeek V4 Pro",
+                currency: "USD",
+                inputPrice: 1.32,
+                outputPrice: 3.96,
+                cachePrice: 0.044,
+                contextWindow: "128k",
+                category: "Cost Efficient",
+                tags: ["Best Value", "Reasoning", "Chinese"],
+                scores: { accuracy: 4.5, speed: 4.3, value: 4.9, stability: 4.2, chinese: 4.8 },
+                description: "A high-value reasoning model with strong Chinese performance, well suited to cost-sensitive analysis, coding, and multilingual production workloads.",
+                pricingNote: "Peak-hour cache-miss rates; off-peak input $0.66, output $1.98."
+            },
+            {
+                id: "deepseek-v4-1-flash",
+                vendor: "DeepSeek",
+                name: "DeepSeek V4.1 Flash",
+                currency: "USD",
+                inputPrice: 0.30,
+                outputPrice: 1.20,
+                cachePrice: 0.006,
+                contextWindow: "128k",
+                category: "Fast & Light",
+                tags: ["Vision", "High Speed", "Chinese"],
+                scores: { accuracy: 4.1, speed: 4.7, value: 4.9, stability: 4.2, chinese: 4.7 },
+                description: "A fast, low-cost vision-language model for high-volume Chinese content processing, OCR-style extraction, and latency-sensitive automation.",
+                pricingNote: "Peak-hour rates; off-peak input $0.15, output $0.60."
+            },
+            {
+                id: "glm-5-3",
+                vendor: "Zhipu",
+                name: "GLM-5.3",
+                currency: "CNY",
+                inputPrice: 8.00,
+                outputPrice: 28.00,
+                cachePrice: 2.00,
+                contextWindow: "1M",
+                category: "General Purpose",
+                tags: ["Chinese", "Multimodal", "Long Context"],
+                scores: { accuracy: 4.4, speed: 4.3, value: 4.2, stability: 4.3, chinese: 4.9 },
+                description: "A Chinese-first general model combining multimodal understanding, long-context handling, and strong local-language performance for enterprise use."
+            },
+            {
+                id: "glm-5-3-flash",
+                vendor: "Zhipu",
+                name: "GLM-5.3-Flash",
+                currency: "CNY",
+                inputPrice: 0.80,
+                outputPrice: 2.80,
+                cachePrice: 0.23,
+                contextWindow: "1M",
+                category: "Fast & Light",
+                tags: ["Chinese", "Vision", "Cost Efficient"],
+                scores: { accuracy: 4.0, speed: 4.7, value: 4.8, stability: 4.2, chinese: 4.8 },
+                description: "A fast, economical Chinese vision-language model for high-volume content review, extraction, and responsive local-market applications."
+            }
+        ];
+
+        // ---------- 页面初始化 ----------
+        document.addEventListener('DOMContentLoaded', function() {
+            initModelSelect();
+            bindBaseEvents();
+        });
+
+        // 初始化模型下拉框
+        function initModelSelect() {
+            const modelSelect = document.getElementById('modelSelect');
+            MODEL_PRICING.forEach(model => {
+                const option = document.createElement('option');
+                option.value = model.id;
+                // name 已包含厂商名时不再重复拼接
+                option.textContent = model.name.includes(model.vendor)
+                    ? model.name
+                    : `${model.vendor} ${model.name}`;
+                modelSelect.appendChild(option);
+            });
+
+            // 页面加载后自动渲染第一个模型的详情卡片
+            if (MODEL_PRICING.length > 0) {
+                renderModelCard(MODEL_PRICING[0]);
+            }
+        }
+
+        // 基础事件绑定（占位，阶段2完善逻辑）
+        function bindBaseEvents() {
+            const inputText = document.getElementById('inputText');
+            const outputMultiplier = document.getElementById('outputMultiplier');
+            const callsPerDay = document.getElementById('callsPerDay');
+
+            // 滑块数值显示同步
+            outputMultiplier.addEventListener('input', function() {
+                document.getElementById('multiplierValue').textContent = this.value + 'x';
+            });
+
+            callsPerDay.addEventListener('input', function() {
+                document.getElementById('callsValue').textContent = this.value;
+            });
+        }
+
+        // ==============================================
+        // 阶段2已完成：Token计数 + 成本计算核心逻辑
+        // ==============================================
+
+        // cl100k_base 分词器实例；为 null 时使用近似估算
+        let cl100kTokenizer = null;
+
+        // 初始化分词器：优先读取页面已引入的 js-tiktoken，
+        // 若经典脚本未暴露全局变量，则按相同版本动态加载 ESM 构建。
+        async function initTokenizer() {
+            const lib = window.jsTiktoken || window.tiktoken || window.js_tiktoken;
+
+            if (lib && typeof lib.getEncoding === 'function') {
+                try {
+                    cl100kTokenizer = lib.getEncoding('cl100k_base');
+                    recalculateAll();
+                    return;
+                } catch (error) {
+                    console.warn('[Token] cl100k_base 初始化失败，尝试重新加载分词库：', error);
+                }
+            }
+
+            try {
+                const module = await import('https://cdn.jsdelivr.net/npm/js-tiktoken@1.0.12/+esm');
+                const getEncoding = module.getEncoding || (module.default && module.default.getEncoding);
+                if (typeof getEncoding !== 'function') {
+                    throw new Error('getEncoding 不可用');
+                }
+                cl100kTokenizer = getEncoding('cl100k_base');
+                recalculateAll();
+            } catch (error) {
+                // 降级：1000 英文字符 ≈ 600 Token
+                console.warn('[Token] js-tiktoken 加载失败，已降级为近似估算（1000 英文字符 ≈ 600 Token）。', error);
+                recalculateAll();
+            }
+        }
+
+        // 统计输入 Token 数；分词器不可用时按 1000 英文字符 ≈ 600 Token 估算
+        function countTokens(text) {
+            if (!text) return 0;
+
+            if (cl100kTokenizer && typeof cl100kTokenizer.encode === 'function') {
+                try {
+                    return cl100kTokenizer.encode(text).length;
+                } catch (error) {
+                    console.warn('[Token] 分词失败，本次使用近似估算：', error);
+                }
+            }
+
+            return Math.round(text.length * 0.6);
+        }
+
+        // 统计单词数（以空白分隔，空输入返回 0）
+        function countWords(text) {
+            const trimmed = text.trim();
+            return trimmed ? trimmed.split(/\s+/).length : 0;
+        }
+
+        // 实时更新字符数、单词数、Token 数及全部成本
+        function recalculateAll() {
+            const inputText = document.getElementById('inputText').value;
+            const multiplier = parseFloat(document.getElementById('outputMultiplier').value) || 0;
+            const callsPerDay = parseFloat(document.getElementById('callsPerDay').value) || 0;
+
+            const charCount = inputText.length;
+            const wordCount = countWords(inputText);
+            const inputTokens = Math.round(countTokens(inputText));
+            const outputTokens = Math.round(inputTokens * multiplier);
+
+            document.getElementById('charCount').textContent = charCount;
+            document.getElementById('wordCount').textContent = wordCount;
+            document.getElementById('inputTokens').textContent = inputTokens;
+            document.getElementById('outputTokens').textContent = outputTokens;
+
+            updateCosts(inputTokens, outputTokens, callsPerDay);
+        }
+
+        // 按当前模型单价计算单次及日/月/年成本
+        function updateCosts(inputTokens, outputTokens, callsPerDay) {
+            const selectedId = document.getElementById('modelSelect').value;
+            const model = MODEL_PRICING.find(item => item.id === selectedId) || MODEL_PRICING[0];
+
+            // 单价单位：USD 或 CNY / 百万 Token
+            const inputCost = (inputTokens * model.inputPrice) / 1000000;
+            const outputCost = (outputTokens * model.outputPrice) / 1000000;
+            const singleCost = inputCost + outputCost;
+
+            const dailyCost = singleCost * callsPerDay;
+            const monthlyCost = dailyCost * 30;
+            const yearlyCost = dailyCost * 365;
+            const currencySymbol = model.currency === 'CNY' ? '¥' : '$';
+
+            document.getElementById('singleCost').textContent = currencySymbol + singleCost.toFixed(4);
+            document.getElementById('dailyCost').textContent = currencySymbol + dailyCost.toFixed(2);
+            document.getElementById('monthlyCost').textContent = currencySymbol + monthlyCost.toFixed(2);
+            document.getElementById('yearlyCost').textContent = currencySymbol + yearlyCost.toFixed(2);
+        }
+
+        // 绑定实时监听并完成首次渲染
+        function initCalculatorLogic() {
+            document.getElementById('inputText').addEventListener('input', recalculateAll);
+            document.getElementById('outputMultiplier').addEventListener('input', recalculateAll);
+            document.getElementById('callsPerDay').addEventListener('input', recalculateAll);
+            document.getElementById('modelSelect').addEventListener('change', recalculateAll);
+
+            recalculateAll();
+            initTokenizer();
+        }
+
+        document.addEventListener('DOMContentLoaded', initCalculatorLogic);
+
+        // ==============================================
+        // 阶段3已完成：模型详情卡片 + 场景预设
+        // ==============================================
+
+        // 各厂商官方 API Key 入口
+        const VENDOR_API_URLS = {
+            OpenAI: 'https://platform.openai.com/api-keys',
+            Anthropic: 'https://console.anthropic.com/settings/keys',
+            Google: 'https://aistudio.google.com/app/apikey',
+            DeepSeek: 'https://platform.deepseek.com/api_keys',
+            Zhipu: 'https://open.bigmodel.cn/dev/api'
+        };
+
+        // 当前卡片展示的模型；未选择模型时为 null
+        let currentCardModelId = null;
+
+        // 场景预设：输入输出比例与对应的输出倍数
+        const SCENE_PRESETS = [
+            { id: 'chat', label: 'Chat', i18nKey: 'sceneChat', multiplier: 1.0, display: '1.0x' },
+            { id: 'summarization', label: 'Summarization', i18nKey: 'sceneSummarization', multiplier: 0.25, display: '0.25x' },
+            { id: 'code', label: 'Code Generation', i18nKey: 'sceneCode', multiplier: 2.0, display: '2.0x' },
+            { id: 'rag', label: 'RAG Retrieval', i18nKey: 'sceneRag', multiplier: 0.33, display: '0.33x' },
+            { id: 'agent', label: 'AI Agent', i18nKey: 'sceneAgent', multiplier: 3.0, display: '3.0x' }
+        ];
+
+        // 场景描述库：依据 category / tags 自动匹配，避免为单一模型硬编码
+        const SCENARIO_LIBRARY = [
+            {
+                keywords: ['reasoning', 'flagship'],
+                text: { en: 'Complex reasoning, solution design and decision support', zh: '复杂推理、方案设计与决策支持' }
+            },
+            {
+                keywords: ['long context', 'long document'],
+                text: { en: 'Long-document, contract and codebase comprehension', zh: '长文档、合同与代码库的整体理解' }
+            },
+            {
+                keywords: ['code'],
+                text: { en: 'Code generation, refactoring and bug triage', zh: '代码生成、重构与缺陷排查' }
+            },
+            {
+                keywords: ['multimodal'],
+                text: { en: 'Multimodal content understanding and generation', zh: '多模态内容理解与生成' }
+            },
+            {
+                keywords: ['high speed', 'fast & light', 'cost efficient', 'best value'],
+                text: { en: 'High-volume support, batch summarization and automation', zh: '高并发客服、批量摘要与自动化处理' }
+            },
+            {
+                keywords: ['chinese'],
+                text: { en: 'Chinese content creation, translation and localization', zh: '中文创作、翻译与本地化' }
+            },
+            {
+                keywords: ['enterprise', 'stability'],
+                text: { en: 'Enterprise knowledge base Q&A and workflow automation', zh: '企业知识库问答与工作流自动化' }
+            },
+            {
+                keywords: ['general', 'balanced'],
+                text: { en: 'General chat, content creation and information extraction', zh: '通用对话、内容创作与信息抽取' }
+            }
+        ];
+
+        // 不推荐场景（按模型类别与价格特性匹配）
+        const NOT_RECOMMENDED_SCENARIOS = {
+            light: {
+                en: 'High-difficulty reasoning, critical decisions or deep analysis of very long documents',
+                zh: '高难度推理、关键决策或超长文档深度分析'
+            },
+            expensive: {
+                en: 'High-frequency, low-value simple tasks or latency-critical real-time interactions',
+                zh: '高频低价值简单任务，或对延迟极度敏感的实时交互'
+            },
+            general: {
+                en: 'Extremely cost-sensitive, high-frequency short-text calls at massive scale',
+                zh: '对成本极度敏感的千万级高频短文本调用'
+            }
+        };
+
+        // 根据 value 评分计算性价比排名（0 分并列时按原顺序）
+        function getValueRank(model) {
+            const sorted = [...MODEL_PRICING].sort((a, b) => b.scores.value - a.scores.value);
+            const index = sorted.findIndex(item => item.id === model.id);
+            return index === -1 ? MODEL_PRICING.length : index + 1;
+        }
+
+        // 根据分类与标签匹配 3-5 条适用场景
+        function getUseCases(model) {
+            const lang = getLanguage();
+            const haystack = [model.category, ...model.tags].join(' ').toLowerCase();
+            const useCases = [];
+
+            SCENARIO_LIBRARY.forEach(item => {
+                const matched = item.keywords.some(keyword => haystack.includes(keyword));
+                const text = item.text[lang];
+                if (matched && !useCases.includes(text)) {
+                    useCases.push(text);
+                }
+            });
+
+            const fallbacks = [
+                { en: 'General chat and content generation', zh: '通用对话与内容生成' },
+                { en: 'Knowledge-base retrieval augmented generation (RAG)', zh: '知识库检索增强生成（RAG）' },
+                { en: 'Workflow automation and batch processing', zh: '工作流自动化与批处理' }
+            ];
+            for (const item of fallbacks) {
+                if (useCases.length >= 3) break;
+                const text = item[lang];
+                if (!useCases.includes(text)) useCases.push(text);
+            }
+
+            return useCases.slice(0, 5);
+        }
+
+        // 根据定价与能力特性给出 1 条不推荐场景
+        function getNotRecommendedScenario(model) {
+            const lang = getLanguage();
+            let key = 'general';
+            if (model.category === 'Fast & Light' || model.category === 'Cost Efficient' || model.scores.accuracy < 4.3) {
+                key = 'light';
+            } else if (model.inputPrice >= 4 || model.scores.speed < 4.2) {
+                key = 'expensive';
+            }
+            return NOT_RECOMMENDED_SCENARIOS[key][lang];
+        }
+
+        // 生成 5 星评分（支持小数星级，按每颗星的填充比例渲染）
+        function renderStars(score) {
+            let html = '';
+            for (let star = 1; star <= 5; star += 1) {
+                const fill = Math.min(1, Math.max(0, score - (star - 1))) * 100;
+                html += `
+                    <span class="relative inline-block leading-none text-base">
+                        <span class="text-gray-600">★</span>
+                        <span class="absolute inset-y-0 left-0 overflow-hidden whitespace-nowrap text-yellow-400" style="width:${fill}%">★</span>
+                    </span>`;
+            }
+            return html;
+        }
+
+        // 渲染模型详情卡片
+        function renderModelCard(model) {
+            currentCardModelId = model.id;
+
+            const localizedDescription = getLanguage() === 'zh'
+                ? t(`modelDesc_${model.id}`)
+                : model.description;
+            const rank = getValueRank(model);
+            const useCases = getUseCases(model);
+            const notRecommended = getNotRecommendedScenario(model);
+            const apiUrl = VENDOR_API_URLS[model.vendor] || 'https://www.google.com';
+            const currencySymbol = model.currency === 'CNY' ? '¥' : '$';
+            const scoreLabels = [
+                ['accuracy', t('scoreAccuracy')],
+                ['speed', t('scoreSpeed')],
+                ['value', t('scoreValue')],
+                ['stability', t('scoreStability')],
+                ['chinese', t('scoreChinese')]
+            ];
+
+            const pricingItems = [
+                [t('cardInputPrice'), currencySymbol + model.inputPrice.toFixed(2)],
+                [t('cardOutputPrice'), currencySymbol + model.outputPrice.toFixed(2)]
+            ];
+            // cachePrice 为 null 时隐藏缓存价格
+            if (model.cachePrice !== null && model.cachePrice !== undefined) {
+                pricingItems.push([t('cardCachePrice'), currencySymbol + model.cachePrice.toFixed(2)]);
+            }
+            pricingItems.push([t('cardContextWindow'), model.contextWindow]);
+
+            const pricingNote = model.pricingNote
+                ? `<p class="text-xs text-blue-200/70 mt-2 leading-5">${model.pricingNote}</p>`
+                : '';
+
+            const scoreRows = scoreLabels.map(([key, label]) => `
+                <div class="flex items-center justify-between gap-3">
+                    <span class="text-xs text-gray-400 w-20 shrink-0">${label}</span>
+                    <span class="flex items-center gap-0.5">${renderStars(model.scores[key])}</span>
+                    <span class="text-sm font-semibold text-white w-8 text-right">${model.scores[key].toFixed(1)}</span>
+                </div>`).join('');
+
+            const card = document.getElementById('modelCard');
+            card.innerHTML = ''; // 切换模型时先清空，避免上一模型数据残留
+            card.innerHTML = `
+                <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+                    <div>
+                        <div class="text-xs uppercase tracking-wider text-primary mb-1">${model.vendor}</div>
+                        <h3 class="text-2xl font-bold text-white">${model.name}</h3>
+                        <p class="text-sm text-gray-400 mt-1">${model.category} · ${model.contextWindow} ${t('cardContext')}</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-gray-900 border border-gray-700 text-xs text-gray-300">${model.contextWindow}</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- ① 定价政策 -->
+                    <div class="md:col-span-2 bg-gray-900 rounded-lg p-4 transition-colors duration-300">
+                        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                            <h4 class="text-sm font-semibold text-white">${t('cardPricingPolicy')}</h4>
+                            <span class="text-[11px] text-gray-500">${t('cardPricingUpdated')}</span>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            ${pricingItems.map(([label, value]) => `
+                                <div class="bg-gray-800 rounded-lg p-3 text-center">
+                                    <div class="text-xs text-gray-400 mb-1">${label}</div>
+                                    <div class="text-lg font-bold text-primary">${value}</div>
+                                </div>`).join('')}
+                        </div>
+                        <p class="text-xs text-gray-500 mt-3">${t('cardPriceUnit', { currency: model.currency })}</p>
+                        ${pricingNote}
+                    </div>
+
+                    <!-- ② 核心功能 -->
+                    <div class="bg-gray-900 rounded-lg p-4 transition-colors duration-300">
+                        <h4 class="text-sm font-semibold text-white mb-3">${t('cardCoreFeatures')}</h4>
+                        <div class="flex flex-wrap gap-2.5">
+                            ${model.tags.map(tag => `<span class="px-3.5 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium">${tag}</span>`).join('')}
+                        </div>
+                        <p class="text-xs leading-5 text-gray-400 mt-3">${localizedDescription}</p>
+                    </div>
+
+                    <!-- ③ 能力评分 -->
+                    <div class="bg-gray-900 rounded-lg p-4 transition-colors duration-300">
+                        <h4 class="text-sm font-semibold text-white mb-3">${t('cardCapabilityScores')}</h4>
+                        <div class="space-y-2">${scoreRows}</div>
+                    </div>
+
+                    <!-- ④ 适用场景 -->
+                    <div class="md:col-span-2 bg-gray-900 rounded-lg p-4 transition-colors duration-300">
+                        <h4 class="text-sm font-semibold text-white mb-3">${t('cardBestFor')}</h4>
+                        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            ${useCases.map(text => `
+                                <li class="flex items-start gap-2 text-sm text-gray-300">
+                                    <span class="text-secondary mt-0.5">✓</span>
+                                    <span>${text}</span>
+                                </li>`).join('')}
+                            <li class="flex items-start gap-2 text-sm text-gray-400">
+                                <span class="text-red-400 mt-0.5">✕</span>
+                                <span><span class="text-gray-500">${t('cardNotRecommended')}</span> ${notRecommended}</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- ⑤ 性价比排名 -->
+                    <div class="bg-gray-900 rounded-lg p-4 transition-colors duration-300">
+                        <h4 class="text-sm font-semibold text-white mb-3">${t('cardValueRanking')}</h4>
+                        <div class="flex items-end gap-2">
+                            <span class="text-3xl font-bold text-secondary">#${rank}</span>
+                            <span class="text-xs text-gray-400 mb-1">${t('cardOfModels', { count: MODEL_PRICING.length })}</span>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2">${t('cardRankedBy', { score: model.scores.value.toFixed(1) })}</p>
+                        <div class="mt-3 h-2 rounded-full bg-gray-800 overflow-hidden">
+                            <div class="h-full bg-secondary rounded-full" style="width:${(model.scores.value / 5) * 100}%"></div>
+                        </div>
+                    </div>
+
+                    <!-- ⑥ 官方入口 -->
+                    <div class="bg-gray-900 rounded-lg p-4 flex flex-col transition-colors duration-300">
+                        <h4 class="text-sm font-semibold text-white mb-2">${t('cardOfficialAccess')}</h4>
+                        <p class="text-xs text-gray-500 mb-4">${t('cardCreateApiKey', { vendor: model.vendor })}</p>
+                        <a href="${apiUrl}" target="_blank" rel="noopener noreferrer"
+                            class="mt-auto inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-lg bg-primary hover:bg-blue-600 text-white text-sm font-medium transition-colors duration-200">
+                            ${t('cardGetApiKey')}
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>`;
+        }
+
+        // 更新场景按钮的选中态
+        function updateActiveSceneButton(activeButton) {
+            const container = document.getElementById('scenePresets');
+            if (!container) return;
+
+            container.querySelectorAll('[data-scene-index]').forEach(button => {
+                const isActive = button === activeButton;
+                button.classList.toggle('border-primary', isActive);
+                button.classList.toggle('text-primary', isActive);
+                button.classList.toggle('bg-primary/10', isActive);
+                button.classList.toggle('border-gray-700', !isActive);
+                button.classList.toggle('text-gray-300', !isActive);
+                button.classList.toggle('bg-gray-900', !isActive);
+            });
+        }
+
+        // 应用场景预设：同步滑块、显示值与成本
+        function applyScenePreset(index) {
+            const scene = SCENE_PRESETS[index];
+            const multiplier = document.getElementById('outputMultiplier');
+            if (!scene || !multiplier) return;
+
+            multiplier.value = String(scene.multiplier);
+            document.getElementById('multiplierValue').textContent = scene.display;
+            recalculateAll();
+        }
+
+        // 在文本输入框上方插入场景预设按钮
+        function initScenePresets() {
+            const inputText = document.getElementById('inputText');
+            const section = inputText && inputText.closest('section');
+            const multiplier = document.getElementById('outputMultiplier');
+            if (!inputText || !section || !multiplier || document.getElementById('scenePresets')) return;
+
+            // 原滑块最小 0.5、步长 0.1，无法表示 0.25 / 0.33，这里扩展精度以支持预设比例
+            multiplier.min = '0.25';
+            multiplier.step = '0.01';
+
+            const wrapper = document.createElement('div');
+            wrapper.id = 'scenePresets';
+            wrapper.className = 'mb-4';
+            wrapper.innerHTML = `
+                <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Scenario presets">
+                    <span class="text-xs text-gray-500" data-i18n="scenariosLabel">Scenarios:</span>
+                    ${SCENE_PRESETS.map((scene, index) => `
+                        <button type="button" data-scene-index="${index}" data-i18n="${scene.i18nKey}"
+                            class="scene-preset px-3 py-1.5 rounded-lg text-sm border border-gray-700 bg-gray-900 text-gray-300 hover:border-primary hover:text-white transition-colors duration-200">
+                            ${scene.label}
+                        </button>`).join('')}
+                </div>`;
+            section.insertBefore(wrapper, section.firstChild);
+
+            wrapper.addEventListener('click', function(event) {
+                const button = event.target.closest('[data-scene-index]');
+                if (!button) return;
+                applyScenePreset(Number(button.dataset.sceneIndex));
+                updateActiveSceneButton(button);
+            });
+        }
+
+        // 监听模型切换，渲染详情卡片；初始状态保留默认提示文案
+        function initModelCard() {
+            const modelSelect = document.getElementById('modelSelect');
+            if (!modelSelect) return;
+
+            modelSelect.addEventListener('change', function() {
+                const model = MODEL_PRICING.find(item => item.id === this.value);
+                if (model) renderModelCard(model);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initScenePresets();
+            initModelCard();
+        });
+
+        // ==============================================
+        // 阶段4已完成：中英双语切换 + 成本摘要复制
+        // ==============================================
+
+        const LANG_STORAGE_KEY = 'llmTokenCalcLang';
+        let currentLanguage = 'en';
+        let copyFeedbackTimer = null;
+
+        function getLanguage() {
+            return currentLanguage;
+        }
+
+        const I18N = {
+            en: {
+                pageTitle: 'LLM Token & API Cost Calculator | xyzstudio',
+                navTitle: 'LLM Token Cost Calculator',
+                heroTitle: 'Calculate API Cost Instantly',
+                heroSubtitle: 'Count tokens and estimate API costs across all major large language models',
+                inputLabel: 'Input Text / Code',
+                inputPlaceholder: 'Paste your text here to count tokens...',
+                statChars: 'Characters',
+                statWords: 'Words',
+                statInputTokens: 'Input Tokens',
+                statOutputTokens: 'Est. Output Tokens',
+                multiplierLabel: 'Output Token Multiplier',
+                scenariosLabel: 'Scenarios:',
+                sceneChat: 'Chat',
+                sceneSummarization: 'Summarization',
+                sceneCode: 'Code Generation',
+                sceneRag: 'RAG Retrieval',
+                sceneAgent: 'AI Agent',
+                selectModel: 'Select Model',
+                costPerCall: 'Cost Per Call',
+                callsEstimate: 'Monthly Cost Estimate',
+                callsPerDay: 'Calls per Day',
+                daily: 'Daily',
+                monthly: 'Monthly',
+                yearly: 'Yearly',
+                copySummary: 'Copy Summary',
+                copied: 'Copied!',
+                copyFailed: 'Copy failed',
+                copyModel: 'Model',
+                copySingle: 'Single call',
+                copyDaily: 'Daily',
+                copyCalls: 'calls',
+                copyMonthly: 'Monthly',
+                copyYearly: 'Yearly',
+                pricingBasisTitle: '📌 Pricing Basis & Calculation Rules',
+                pricingUpdatedTop: '📊 Data last updated: December 3, 2026',
+                pricingRule2: 'Billed separately for input tokens and output tokens; cache discounts apply per vendor policy',
+                pricingRule3: 'Token counts are estimated using official tokenization rules. Actual charges may vary, please refer to official billing.',
+                pricingRule4: 'All calculations run locally in your browser. No text is uploaded to any server.',
+                pricingRule5: 'Scores are editorial estimates for comparison only and are pending benchmark verification.',
+                modelDetailsTitle: 'Model Details & Comparison',
+                modelCardPlaceholder: 'Select a model to view detailed information',
+                faqTitle: 'FAQ',
+                faqQ1: 'What is a token?',
+                faqA1: 'Tokens are the basic units that LLMs process text with. Roughly 1000 tokens ≈ 750 English words ≈ 500 Chinese characters.',
+                faqQ2: 'Why do different models have different token counts?',
+                faqA2: 'Each model uses its own tokenization algorithm, resulting in slightly different token counts for the same text.',
+                faqQ3: 'How often is pricing updated?',
+                faqA3: 'Pricing data is reviewed and updated monthly, or immediately when vendors announce official pricing changes.',
+                footerText: '© 2026 xyzstudio.cc | Neutral third-party LLM API cost reference tool',
+                'modelDesc_gpt-6-2-astra': "OpenAI's flagship model for demanding reasoning, complex agentic workflows, and high-stakes decisions that require maximum accuracy and reliability.",
+                'modelDesc_gpt-6-2-sol': 'A balanced general-purpose workhorse for enterprise chat, content generation, and everyday automation at predictable, moderate cost.',
+                'modelDesc_gpt-6-1-terra': 'A cost-efficient, high-throughput model built for reliable batch processing, large-scale automation, and latency-sensitive production workloads.',
+                'modelDesc_gpt-6-luna': 'An ultra-fast, low-cost model for lightweight tasks such as routing, simple extraction, and high-volume background processing.',
+                'modelDesc_gpt-5-4-mini': 'A compact coding model designed for subagents, IDE assistance, and fast iterative development without sacrificing practical accuracy.',
+                'modelDesc_claude-fable-5-2': "Anthropic's flagship model for long-horizon agents, deep reasoning, and complex multi-step tasks that demand sustained coherence and precision.",
+                'modelDesc_claude-opus-5-5': 'A flagship knowledge-work model excelling at agentic coding, long-document analysis, and professional tasks requiring careful, reliable judgment.',
+                'modelDesc_claude-sonnet-5-5': 'A balanced everyday model combining strong coding, reliable general reasoning, and long-context support for production applications at scale.',
+                'modelDesc_claude-haiku-5-5': 'A low-latency model optimized for high-volume classification, routing, and lightweight agent steps where speed and cost matter most.',
+                'modelDesc_gemini-3-1-pro': 'A flagship multimodal model for long-context reasoning, document understanding, and complex tasks spanning text, images, and structured data.',
+                'modelDesc_gemini-3-8-flash': 'A fast, scalable multimodal model built for agentic workflows, high-volume production traffic, and responsive user-facing applications.',
+                'modelDesc_gemini-3-1-flash-lite': 'An inexpensive, lightweight multimodal model for high-volume classification, extraction, and simple tasks where minimal latency is essential.',
+                'modelDesc_deepseek-v4-pro': 'A high-value reasoning model with strong Chinese performance, well suited to cost-sensitive analysis, coding, and multilingual production workloads.',
+                'modelDesc_deepseek-v4-1-flash': 'A fast, low-cost vision-language model for high-volume Chinese content processing, OCR-style extraction, and latency-sensitive automation.',
+                'modelDesc_glm-5-3': 'A Chinese-first general model combining multimodal understanding, long-context handling, and strong local-language performance for enterprise use.',
+                'modelDesc_glm-5-3-flash': 'A fast, economical Chinese vision-language model for high-volume content review, extraction, and responsive local-market applications.',
+                cardContext: 'context',
+                cardPricingPolicy: '① Pricing Policy',
+                cardPricingUpdated: 'Pricing updated: Dec 3, 2026',
+                cardInputPrice: 'Input Price',
+                cardOutputPrice: 'Output Price',
+                cardCachePrice: 'Cache Price',
+                cardContextWindow: 'Context Window',
+                cardPriceUnit: 'Price unit: {currency} / 1M tokens',
+                cardCoreFeatures: '② Core Features',
+                cardCapabilityScores: '③ Capability Scores',
+                scoreAccuracy: 'Accuracy',
+                scoreSpeed: 'Speed',
+                scoreValue: 'Value',
+                scoreStability: 'Stability',
+                scoreChinese: 'Chinese',
+                cardBestFor: '④ Best For',
+                cardNotRecommended: 'Not recommended:',
+                cardValueRanking: '⑤ Value Ranking',
+                cardOfModels: 'of {count} models',
+                cardRankedBy: 'Ranked by value score {score} / 5',
+                cardOfficialAccess: '⑥ Official Access',
+                cardCreateApiKey: 'Create an API key on the official {vendor} platform.',
+                cardGetApiKey: 'Get API Key'
+            },
+            zh: {
+                pageTitle: '大模型 Token 与 API 成本计算器 | xyzstudio',
+                navTitle: '大模型 Token 成本计算器',
+                heroTitle: '即时测算 API 调用成本',
+                heroSubtitle: '统计 Token 数量，估算各大主流大模型的 API 调用成本',
+                inputLabel: '输入文本 / 代码',
+                inputPlaceholder: '在此粘贴文本，实时统计 Token...',
+                statChars: '字符数',
+                statWords: '单词数',
+                statInputTokens: '输入 Token',
+                statOutputTokens: '预估输出 Token',
+                multiplierLabel: '输出 Token 倍数',
+                scenariosLabel: '场景预设：',
+                sceneChat: '日常对话',
+                sceneSummarization: '文档总结',
+                sceneCode: '代码生成',
+                sceneRag: 'RAG 检索',
+                sceneAgent: 'AI Agent',
+                selectModel: '选择模型',
+                costPerCall: '单次调用成本',
+                callsEstimate: '月度成本估算',
+                callsPerDay: '每日调用次数',
+                daily: '每日',
+                monthly: '每月',
+                yearly: '每年',
+                copySummary: '复制成本摘要',
+                copied: '已复制！',
+                copyFailed: '复制失败',
+                copyModel: '模型',
+                copySingle: '单次成本',
+                copyDaily: '每日成本',
+                copyCalls: '次调用',
+                copyMonthly: '每月成本',
+                copyYearly: '每年成本',
+                pricingBasisTitle: '📌 定价依据与计算规则',
+                pricingUpdatedTop: '📊 数据最后更新于：2026 年 12 月 3 日',
+                pricingRule2: '输入与输出 Token 分别计费；缓存折扣按各厂商政策执行',
+                pricingRule3: 'Token 数按官方分词规则估算，实际计费可能有所差异，请以官方账单为准。',
+                pricingRule4: '所有计算均在浏览器本地完成，文本不会上传至任何服务器。',
+                pricingRule5: '能力评分为编辑性估算，仅用于横向比较，尚待基准测试验证。',
+                modelDetailsTitle: '模型详情与对比',
+                modelCardPlaceholder: '选择模型以查看详细信息',
+                faqTitle: '常见问题',
+                faqQ1: '什么是 Token？',
+                faqA1: 'Token 是大模型处理文本的基本单位。大约 1000 Token ≈ 750 个英文单词 ≈ 500 个中文字符。',
+                faqQ2: '为什么不同模型的 Token 数不同？',
+                faqA2: '每个模型使用各自的分词算法，因此同一段文本的 Token 数可能略有差异。',
+                faqQ3: '定价多久更新一次？',
+                faqA3: '定价数据每月审查和更新；当厂商公布官方调价时，我们会立即更新。',
+                footerText: '© 2026 xyzstudio.cc | 中立的第三方大模型 API 成本参考工具',
+                'modelDesc_gpt-6-2-astra': 'OpenAI 旗舰模型，面向高难度推理、复杂智能体工作流与高价值决策，强调最高准确性与可靠性。',
+                'modelDesc_gpt-6-2-sol': '均衡的通用型主力模型，适用于企业对话、内容生成与日常自动化，成本适中且表现稳定。',
+                'modelDesc_gpt-6-1-terra': '高性价比高吞吐模型，适合批量处理、大规模自动化以及对延迟敏感的生产工作负载。',
+                'modelDesc_gpt-6-luna': '超快低成本模型，适合路由、简单信息抽取与高并发后台处理等轻量任务。',
+                'modelDesc_gpt-5-4-mini': '紧凑型代码模型，面向子智能体、IDE 辅助与快速迭代开发，同时保持实用的准确率。',
+                'modelDesc_claude-fable-5-2': 'Anthropic 旗舰模型，面向长周期智能体、深度推理与需要持续连贯性的复杂多步任务。',
+                'modelDesc_claude-opus-5-5': '旗舰知识工作模型，擅长智能体式编程、长文档分析与需要严谨判断的专业任务。',
+                'modelDesc_claude-sonnet-5-5': '均衡的日常模型，兼具强大编码能力、可靠通用推理与长上下文支持，适合规模化生产应用。',
+                'modelDesc_claude-haiku-5-5': '低延迟模型，针对高并发分类、路由与轻量智能体步骤优化，优先考虑速度与成本。',
+                'modelDesc_gemini-3-1-pro': '旗舰多模态模型，适合长上下文推理、文档理解以及横跨文本、图像与结构化数据的复杂任务。',
+                'modelDesc_gemini-3-8-flash': '快速可扩展的多模态模型，面向智能体工作流、高并发生产流量与实时用户应用。',
+                'modelDesc_gemini-3-1-flash-lite': '低成本轻量多模态模型，适合高并发分类、信息抽取与对延迟要求极低的简单任务。',
+                'modelDesc_deepseek-v4-pro': '高性价比推理模型，中文表现突出，适合成本敏感的分析、编程与多语言生产工作负载。',
+                'modelDesc_deepseek-v4-1-flash': '快速低成本的视觉语言模型，适合高并发中文内容处理、OCR 类抽取与低延迟自动化。',
+                'modelDesc_glm-5-3': '中文优先的通用模型，融合多模态理解、长上下文处理与强大的本地语言能力，适合企业应用。',
+                'modelDesc_glm-5-3-flash': '快速经济的视觉语言模型，适合高并发内容审核、信息抽取与本地化实时应用。',
+                cardContext: '上下文',
+                cardPricingPolicy: '① 定价政策',
+                cardPricingUpdated: '定价更新于：2026 年 12 月 3 日',
+                cardInputPrice: '输入单价',
+                cardOutputPrice: '输出单价',
+                cardCachePrice: '缓存单价',
+                cardContextWindow: '上下文窗口',
+                cardPriceUnit: '价格单位：{currency} / 百万 Token',
+                cardCoreFeatures: '② 核心功能',
+                cardCapabilityScores: '③ 能力评分',
+                scoreAccuracy: '准确性',
+                scoreSpeed: '速度',
+                scoreValue: '性价比',
+                scoreStability: '稳定性',
+                scoreChinese: '中文能力',
+                cardBestFor: '④ 适用场景',
+                cardNotRecommended: '不推荐：',
+                cardValueRanking: '⑤ 性价比排名',
+                cardOfModels: '共 {count} 款模型',
+                cardRankedBy: '按性价比评分 {score} / 5 排序',
+                cardOfficialAccess: '⑥ 官方入口',
+                cardCreateApiKey: '前往 {vendor} 官方平台创建 API Key。',
+                cardGetApiKey: '获取 API Key'
+            }
+        };
+
+        // 读取翻译文案，支持 {name} 占位符替换
+        function t(key, params) {
+            const dict = I18N[currentLanguage] || I18N.en;
+            let text = dict[key] !== undefined ? dict[key] : (I18N.en[key] !== undefined ? I18N.en[key] : key);
+            if (params) {
+                Object.keys(params).forEach(name => {
+                    text = text.replace(new RegExp(`\\{${name}\\}`, 'g'), params[name]);
+                });
+            }
+            return text;
+        }
+
+        // 应用语言：只更新文案，不触碰计算结果与模型数据
+        function applyLanguage(lang, persist) {
+            currentLanguage = lang === 'zh' ? 'zh' : 'en';
+
+            if (persist) {
+                try {
+                    localStorage.setItem(LANG_STORAGE_KEY, currentLanguage);
+                } catch (error) {
+                    // 隐私模式下无法写入本地存储时静默降级
+                }
+            }
+
+            document.documentElement.lang = currentLanguage === 'zh' ? 'zh-CN' : 'en';
+            document.title = t('pageTitle');
+
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                element.textContent = t(element.dataset.i18n);
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+                element.setAttribute('placeholder', t(element.dataset.i18nPlaceholder));
+            });
+
+            const toggle = document.getElementById('langToggle');
+            if (toggle) {
+                toggle.querySelectorAll('[data-lang]').forEach(option => {
+                    const isActive = option.dataset.lang === currentLanguage;
+                    option.classList.toggle('bg-primary', isActive);
+                    option.classList.toggle('text-white', isActive);
+                    option.classList.toggle('bg-transparent', !isActive);
+                    option.classList.toggle('text-gray-400', !isActive);
+                    option.setAttribute('aria-pressed', String(isActive));
+                });
+                toggle.setAttribute('aria-label', currentLanguage === 'en' ? 'Language: English' : '语言：中文');
+            }
+
+            // 已渲染的卡片按当前语言重绘，结构与数值保持不变
+            if (currentCardModelId) {
+                const model = MODEL_PRICING.find(item => item.id === currentCardModelId);
+                if (model) renderModelCard(model);
+            }
+        }
+
+        // 生成成本摘要文本
+        function buildCostSummary() {
+            const select = document.getElementById('modelSelect');
+            const modelName = select && select.selectedOptions.length ? select.selectedOptions[0].textContent : '';
+            const calls = document.getElementById('callsValue').textContent;
+            const single = document.getElementById('singleCost').textContent;
+            const daily = document.getElementById('dailyCost').textContent;
+            const monthly = document.getElementById('monthlyCost').textContent;
+            const yearly = document.getElementById('yearlyCost').textContent;
+
+            return [
+                `${t('copyModel')}: ${modelName}`,
+                `${t('copySingle')}: ${single}`,
+                `${t('copyDaily')} (${calls} ${t('copyCalls')}): ${daily}`,
+                `${t('copyMonthly')}: ${monthly}`,
+                `${t('copyYearly')}: ${yearly}`
+            ].join('\n');
+        }
+
+        // 复制到剪贴板（含非安全上下文降级）
+        async function copyToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+                return;
+            }
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.top = '-1000px';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            const succeeded = document.execCommand('copy');
+            document.body.removeChild(textarea);
+
+            if (!succeeded) throw new Error('execCommand copy failed');
+        }
+
+        // 复制成功/失败的简短文字反馈
+        function showCopyFeedback(success) {
+            const label = document.querySelector('#copyCostBtn [data-i18n="copySummary"]');
+            if (!label) return;
+
+            label.textContent = success ? t('copied') : t('copyFailed');
+            clearTimeout(copyFeedbackTimer);
+            copyFeedbackTimer = setTimeout(() => {
+                label.textContent = t('copySummary');
+            }, 1800);
+        }
+
+        function initCopyButton() {
+            const button = document.getElementById('copyCostBtn');
+            if (!button) return;
+
+            button.addEventListener('click', async function() {
+                try {
+                    await copyToClipboard(buildCostSummary());
+                    showCopyFeedback(true);
+                } catch (error) {
+                    showCopyFeedback(false);
+                }
+            });
+        }
+
+        function initI18n() {
+            let savedLang = null;
+            try {
+                savedLang = localStorage.getItem(LANG_STORAGE_KEY);
+            } catch (error) {
+                savedLang = null;
+            }
+
+            // 优先级：localStorage 手动记录 > 浏览器语言 > 默认英文
+            const manualLang = savedLang === 'zh' || savedLang === 'en' ? savedLang : null;
+            const browserLang = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
+            const detectedLang = browserLang.startsWith('zh') ? 'zh' : 'en';
+            const initialLang = manualLang || detectedLang;
+
+            // 首次访问按浏览器语言识别，并写入本地存储
+            applyLanguage(initialLang, !manualLang);
+
+            const toggle = document.getElementById('langToggle');
+            if (toggle) {
+                toggle.addEventListener('click', function(event) {
+                    const option = event.target.closest('[data-lang]');
+                    if (!option) return;
+                    const nextLang = option.dataset.lang === 'zh' ? 'zh' : 'en';
+                    if (nextLang === currentLanguage) return;
+                    applyLanguage(nextLang, true);
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initCopyButton();
+            initI18n();
+        });
+    </script>
+
+    <!-- 结构化数据：SoftwareApplication -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "LLM Token & API Cost Calculator",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web",
+        "url": "https://xyzstudio.cc/token-calculator/",
+        "description": "Free browser-based LLM token counter and API cost calculator for comparing GPT, Claude, Gemini, DeepSeek, and GLM pricing.",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        }
+    }
+    </script>
+</body>
+</html>
