@@ -4,6 +4,7 @@
 # Trae 自动生成的预览包与缓存
 token-calculator/.trae/
 *.trae-html-share.zip
+*.html.zip
 
 # 编辑器本地配置与调试缓存
 .vscode/

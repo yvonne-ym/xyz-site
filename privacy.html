@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy | xyzstudio</title>
+    <meta name="description" content="How xyzstudio handles your data: tools run locally in your browser, no accounts, no server uploads, and only a language preference stored in localStorage.">
+    <link rel="canonical" href="https://xyzstudio.cc/privacy.html">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="xyzstudio">
+    <meta property="og:title" content="Privacy Policy | xyzstudio">
+    <meta property="og:description" content="How xyzstudio handles your data: tools run locally in your browser, no accounts, no server uploads, and only a language preference stored in localStorage.">
+    <meta property="og:url" content="https://xyzstudio.cc/privacy.html">
+    <meta property="og:locale" content="en_US">
+
+    <meta name="theme-color" content="#0f172a">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6'
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="stylesheet" href="./assets/theme.css">
+
+    <style>
+        /* 合规页局部样式：仅使用 theme.css 的中性变量 */
+        .site-header {
+            background-color: rgba(15, 23, 42, 0.8);
+            border-color: var(--border);
+        }
+
+        .site-brand {
+            color: var(--text-1);
+        }
+
+        .site-brand:hover {
+            color: var(--text-1);
+            text-decoration: none;
+        }
+
+        .back-arrow {
+            color: var(--text-2);
+        }
+    </style>
+</head>
+<body class="flex min-h-screen flex-col">
+
+    <!-- ========== 顶部导航 ========== -->
+    <header class="site-header sticky top-0 z-50 border-b backdrop-blur-sm">
+        <div class="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
+            <a href="index.html" class="site-brand flex items-center gap-2 text-base font-semibold tracking-tight">
+                <span class="back-arrow" aria-hidden="true">←</span>
+                <span>xyzstudio</span>
+            </a>
+            <div id="langToggle" class="inline-flex items-center gap-0.5 rounded-full p-0.5" style="border: 1px solid var(--border); background-color: var(--color-input);" role="group" aria-label="Language switch">
+                <button type="button" data-lang="en" aria-pressed="true" class="rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-white transition-all duration-200 sm:px-3 sm:text-sm">EN</button>
+                <button type="button" data-lang="zh" aria-pressed="false" class="rounded-full bg-transparent px-2.5 py-1 text-xs font-medium text-gray-400 transition-all duration-200 sm:px-3 sm:text-sm">中文</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========== 主体内容 ========== -->
+    <main class="flex-1">
+        <div class="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 md:py-16">
+            <h1 data-i18n="heading">Privacy Policy</h1>
+            <p class="mt-3" style="color: var(--text-2);" data-i18n="intro">xyzstudio tools are designed to work without accounts, tracking, or server-side storage of your input.</p>
+
+            <article class="xyz-card mt-8 space-y-8" style="color: var(--text-2);">
+                <section>
+                    <h2 class="text-lg font-semibold" data-i18n="localTitle">Local processing</h2>
+                    <p class="mt-2 text-sm leading-relaxed" data-i18n="localText">All tools run entirely in your browser. Text and numbers you enter are processed on your device and are never uploaded to a server.</p>
+                    <p class="mt-2 text-sm leading-relaxed" data-i18n="noAccountText">No account registration is required, and we do not collect personal identity information.</p>
+                </section>
+
+                <section>
+                    <h2 class="text-lg font-semibold" data-i18n="storageTitle">Local storage and cookies</h2>
+                    <p class="mt-2 text-sm leading-relaxed" data-i18n="storageText">We only use localStorage to remember your language preference (key: xyzstudioLang).</p>
+                    <p class="mt-2 text-sm leading-relaxed" data-i18n="cookiesText">The current version does not use cookies or any tracking scripts.</p>
+                </section>
+
+                <section>
+                    <h2 class="text-lg font-semibold" data-i18n="changesTitle">Future changes</h2>
+                    <p class="mt-2 text-sm leading-relaxed" data-i18n="changesText">If advertising or affiliate services are introduced later, this policy will be updated before they launch.</p>
+                </section>
+
+                <section>
+                    <h2 class="text-lg font-semibold" data-i18n="contactTitle">Contact</h2>
+                    <p class="mt-2 text-sm leading-relaxed" data-i18n="contactText">If you have questions about this policy, please visit the contact page.</p>
+                    <p class="mt-3">
+                        <a class="text-sm font-medium" href="contact.html" data-i18n="contactLink">Go to Contact</a>
+                    </p>
+                </section>
+            </article>
+        </div>
+    </main>
+
+    <!-- ========== 页脚 ========== -->
+    <footer class="mt-auto border-t" style="border-color: var(--border);">
+        <div class="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
+            <div class="flex flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
+                <p class="text-sm" style="color: var(--text-3);" data-i18n="footerCopyright">© 2026 XYZ Studio · All tools run locally in your browser.</p>
+                <nav class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2" aria-label="Footer">
+                    <a class="xyz-footer-link" href="privacy.html" data-i18n="footerPrivacy">Privacy Policy</a>
+                    <a class="xyz-footer-link" href="disclaimer.html" data-i18n="footerDisclaimer">Disclaimer</a>
+                    <a class="xyz-footer-link" href="contact.html" data-i18n="footerContact">Contact</a>
+                </nav>
+            </div>
+        </div>
+    </footer>
+
+    <script src="./assets/common.js"></script>
+    <script>
+        XYZ.initI18n({
+            storageKey: 'xyzstudioLang',
+            toggleId: 'langToggle',
+            dict: {
+                en: {
+                    heading: 'Privacy Policy',
+                    intro: 'xyzstudio tools are designed to work without accounts, tracking, or server-side storage of your input.',
+                    localTitle: 'Local processing',
+                    localText: 'All tools run entirely in your browser. Text and numbers you enter are processed on your device and are never uploaded to a server.',
+                    noAccountText: 'No account registration is required, and we do not collect personal identity information.',
+                    storageTitle: 'Local storage and cookies',
+                    storageText: 'We only use localStorage to remember your language preference (key: xyzstudioLang).',
+                    cookiesText: 'The current version does not use cookies or any tracking scripts.',
+                    changesTitle: 'Future changes',
+                    changesText: 'If advertising or affiliate services are introduced later, this policy will be updated before they launch.',
+                    contactTitle: 'Contact',
+                    contactText: 'If you have questions about this policy, please visit the contact page.',
+                    contactLink: 'Go to Contact',
+                    footerCopyright: '© 2026 XYZ Studio · All tools run locally in your browser.',
+                    footerPrivacy: 'Privacy Policy',
+                    footerDisclaimer: 'Disclaimer',
+                    footerContact: 'Contact'
+                },
+                zh: {
+                    heading: '隐私政策',
+                    intro: 'xyzstudio 的工具无需账号即可使用，不追踪用户，也不在服务器保存你的输入内容。',
+                    localTitle: '本地运行',
+                    localText: '所有工具均在浏览器本地运行。你输入的文本和数字只在本机处理，不会上传到任何服务器。',
+                    noAccountText: '本站无需注册账号，也不收集个人身份信息。',
+                    storageTitle: '本地存储与 Cookie',
+                    storageText: '我们仅在 localStorage 中保存你的语言偏好（键名：xyzstudioLang）。',
+                    cookiesText: '当前版本不使用 Cookie，也不接入任何追踪脚本。',
+                    changesTitle: '后续变更',
+                    changesText: '如果后续接入广告或联盟推广服务，我们会在上线前更新本政策。',
+                    contactTitle: '联系我们',
+                    contactText: '如对本政策有疑问，请前往联系我们页面。',
+                    contactLink: '前往联系我们',
+                    footerCopyright: '© 2026 XYZ Studio · 所有工具均在浏览器本地运行。',
+                    footerPrivacy: '隐私政策',
+                    footerDisclaimer: '免责声明',
+                    footerContact: '联系我们'
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

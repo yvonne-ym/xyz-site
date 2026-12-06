@@ -3,59 +3,135 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>xyzstudio | Curated Utility Tools</title>
-    <meta name="description" content="A collection of practical, zero-fuss static tools for work and daily life. Built for efficiency, no accounts, no clutter.">
+    <title>xyzstudio | Free Online Utility Tools</title>
+    <meta name="description" content="A curated collection of lightweight, no-signup online utilities: LLM token cost calculator, cost-of-living purchasing power comparison and more.">
+    <link rel="canonical" href="https://xyzstudio.cc/">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="xyzstudio">
+    <meta property="og:title" content="xyzstudio | Free Online Utility Tools">
+    <meta property="og:description" content="A curated collection of lightweight, no-signup online utilities: LLM token cost calculator, cost-of-living purchasing power comparison and more.">
+    <meta property="og:url" content="https://xyzstudio.cc/">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="xyzstudio | Free Online Utility Tools">
+    <meta name="twitter:description" content="A curated collection of lightweight, no-signup online utilities: LLM token cost calculator, cost-of-living purchasing power comparison and more.">
+
+    <meta name="theme-color" content="#0f172a">
+
+    <!-- 样式：Tailwind CDN 仅负责布局工具类，色板与组件来自 theme.css -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        primary: '#3b82f6',
-                        dark: '#0b1120',
-                        card: '#1e293b',
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                    },
+                        primary: '#3b82f6'
+                    }
                 }
             }
-        }
+        };
     </script>
-    <style type="text/tailwindcss">
-        @layer utilities {
-            .gradient-text {
-                background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
-            }
-            .card-hover {
-                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            }
-            .card-hover:hover {
-                transform: translateY(-4px);
-                box-shadow: 0 20px 25px -5px rgba(59, 130, 246, 0.1), 0 10px 10px -5px rgba(59, 130, 246, 0.04);
-                border-color: rgba(59, 130, 246, 0.5);
-            }
+    <link rel="stylesheet" href="./assets/theme.css">
+
+    <style>
+        /* 首页局部样式：只使用 theme.css 的中性变量与品牌蓝紫渐变，不新增色板 */
+
+        .site-header {
+            background-color: rgba(15, 23, 42, 0.8);
+            border-color: var(--border);
+        }
+
+        .site-brand {
+            color: var(--text-1);
+        }
+
+        .site-brand:hover {
+            text-decoration: none;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+
+        /* 卡片外壳与圆角由 .xyz-card 提供，这里只补充悬停上浮状态 */
+        .tool-card {
+            color: var(--text-1);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tool-card:hover {
+            transform: translateY(-4px);
+            text-decoration: none;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.35), 0 10px 10px -5px rgba(0, 0, 0, 0.25);
+        }
+
+        .tool-card:focus-visible {
+            outline: 2px solid var(--text-2);
+            outline-offset: 2px;
+        }
+
+        .tool-cta {
+            color: var(--text-2);
+            transition: color 0.2s ease;
+        }
+
+        .tool-card:hover .tool-cta,
+        .tool-card:focus-visible .tool-cta {
+            color: var(--tool-accent, #3b82f6);
+        }
+
+        .tool-cta svg {
+            transition: transform 0.2s ease;
+        }
+
+        .tool-card:hover .tool-cta svg,
+        .tool-card:focus-visible .tool-cta svg {
+            transform: translateX(4px);
         }
     </style>
-</head>
-<body class="bg-dark text-gray-100 min-h-screen flex flex-col">
 
-    <!-- 顶部导航 -->
-    <header class="border-b border-gray-800/60 backdrop-blur-sm sticky top-0 z-50 bg-dark/80">
-        <div class="container mx-auto px-4 py-4 sm:px-6">
+    <!-- 结构化数据：WebSite -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "xyzstudio",
+        "url": "https://xyzstudio.cc/",
+        "description": "A curated collection of lightweight, no-signup online utilities: LLM token cost calculator, cost-of-living purchasing power comparison and more.",
+        "publisher": {
+            "@type": "Organization",
+            "name": "xyzstudio",
+            "url": "https://xyzstudio.cc/",
+            "contactPoint": {
+                "@type": "ContactPoint",
+                "email": "xyztools@126.com",
+                "contactType": "customer support"
+            }
+        }
+    }
+    </script>
+</head>
+<body class="flex min-h-screen flex-col">
+
+    <!-- ========== 顶部导航 ========== -->
+    <header class="site-header sticky top-0 z-50 border-b backdrop-blur-sm">
+        <div class="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6">
             <div class="flex items-center justify-between gap-3">
-                <div class="flex min-w-0 items-center gap-2">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 text-[11px] font-extrabold leading-none tracking-tight text-white">
-                        XYZ
-                    </div>
+                <a href="./" class="site-brand flex min-w-0 items-center gap-2" aria-label="xyzstudio home">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 text-[11px] font-extrabold leading-none tracking-tight text-white">XYZ</span>
                     <span class="truncate text-base font-semibold tracking-tight sm:text-lg">xyzstudio</span>
-                </div>
+                </a>
                 <div class="flex shrink-0 items-center gap-3 sm:gap-4">
-                    <span class="hidden text-sm text-gray-400 md:inline" data-i18n="navSlogan">Simple tools, built to work.</span>
-                    <div id="langToggle" class="inline-flex items-center gap-0.5 rounded-full border border-gray-700 bg-gray-900 p-0.5" role="group" aria-label="Language switch">
+                    <span class="hidden text-sm md:inline" style="color: var(--text-2);" data-i18n="navSlogan">Simple tools, built to work.</span>
+                    <div id="langToggle" class="inline-flex items-center gap-0.5 rounded-full p-0.5" style="border: 1px solid var(--border); background-color: var(--color-input);" role="group" aria-label="Language switch">
                         <button type="button" data-lang="en" aria-pressed="true" class="rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-white transition-all duration-200 sm:px-3 sm:text-sm">EN</button>
                         <button type="button" data-lang="zh" aria-pressed="false" class="rounded-full bg-transparent px-2.5 py-1 text-xs font-medium text-gray-400 transition-all duration-200 sm:px-3 sm:text-sm">中文</button>
                     </div>
@@ -64,149 +140,141 @@
         </div>
     </header>
 
-    <!-- 主体内容 -->
-    <main class="flex-1 container mx-auto px-4 py-16 sm:px-6 md:py-24">
-        <!-- 标题区 -->
-        <div class="text-center max-w-2xl mx-auto mb-16">
-            <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
+    <!-- ========== 主体内容 ========== -->
+    <main class="flex-1">
+        <!-- Hero -->
+        <section class="mx-auto w-full max-w-5xl px-4 pb-10 pt-16 text-center sm:px-6 md:pb-14 md:pt-24">
+            <h1 class="mb-4 text-3xl font-bold sm:text-4xl md:text-5xl">
                 <span class="gradient-text" data-i18n="heroTitleHighlight">Useful tools</span><span data-i18n="heroTitleRest">, no noise.</span>
             </h1>
-            <p class="text-gray-400 text-base sm:text-lg" data-i18n="heroSubtitle">
-                A curated collection of lightweight static utilities for productivity, calculation and daily use. No signups, no ads clutter, just works.
+            <p class="mx-auto max-w-2xl text-base sm:text-lg" style="color: var(--text-2);" data-i18n="heroSubtitle">
+                A curated collection of lightweight, no-signup online utilities that run in your browser.
             </p>
-        </div>
+        </section>
 
-        <!-- 工具卡片网格 -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            <!-- Token Calculator 卡片 -->
-            <a href="./token-calculator/index.html" class="group block bg-card border border-gray-700/60 rounded-2xl p-6 card-hover">
-                <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-5 transition-colors duration-300">
-                    <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                    </svg>
-                </div>
-                <h3 class="text-xl font-semibold mb-2 text-white" data-i18n="toolTitle">LLM Token Cost Calculator</h3>
-                <p class="text-gray-400 text-sm mb-5" data-i18n="toolDescription">
-                    Count tokens and estimate API costs across 16+ major language models. Compare pricing, plan your budget instantly.
-                </p>
-                <div class="flex items-center text-primary text-sm font-medium transition-colors duration-200 group-hover:text-blue-400">
-                    <span data-i18n="toolCta">Open tool</span>
-                    <svg class="w-4 h-4 ml-1 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
-                </div>
-            </a>
-        </div>
+        <!-- 工具网格：由 XYZ.TOOLS 动态渲染 -->
+        <section class="mx-auto w-full max-w-5xl px-4 pb-20 sm:px-6">
+            <div id="toolGrid" class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"></div>
+        </section>
     </main>
 
-    <!-- 页脚 -->
-    <footer class="border-t border-gray-800/60 py-8">
-        <div class="container mx-auto px-4 text-center text-gray-500 text-sm sm:px-6">
-            <p data-i18n="footerText">© 2026 xyzstudio. All tools run locally in your browser.</p>
+    <!-- ========== 页脚 ========== -->
+    <footer class="mt-auto border-t" style="border-color: var(--border);">
+        <div class="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+            <div class="flex flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
+                <p class="text-sm" style="color: var(--text-3);" data-i18n="footerCopyright">© 2026 XYZ Studio · All tools run locally in your browser.</p>
+                <nav class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2" aria-label="Footer">
+                    <a class="xyz-footer-link" href="privacy.html" data-i18n="footerPrivacy">Privacy Policy</a>
+                    <a class="xyz-footer-link" href="disclaimer.html" data-i18n="footerDisclaimer">Disclaimer</a>
+                    <a class="xyz-footer-link" href="contact.html" data-i18n="footerContact">Contact</a>
+                </nav>
+            </div>
         </div>
     </footer>
 
+    <!-- ========== 公共脚本与首页渲染 ========== -->
+    <script src="./assets/common.js"></script>
     <script>
-        const LANG_STORAGE_KEY = 'llmTokenCalcLang';
-        let currentLanguage = 'en';
+        (function () {
+            'use strict';
 
-        const I18N = {
-            en: {
-                pageTitle: 'xyzstudio | Curated Utility Tools',
-                navSlogan: 'Simple tools, built to work.',
-                heroTitleHighlight: 'Useful tools',
-                heroTitleRest: ', no noise.',
-                heroSubtitle: 'A curated collection of lightweight static utilities for productivity, calculation and daily use. No signups, no ads clutter, just works.',
-                toolTitle: 'LLM Token Cost Calculator',
-                toolDescription: 'Count tokens and estimate API costs across 16+ major language models. Compare pricing, plan your budget instantly.',
-                toolCta: 'Open tool',
-                footerText: '© 2026 xyzstudio. All tools run locally in your browser.'
-            },
-            zh: {
-                pageTitle: 'xyzstudio | 精选实用工具',
-                navSlogan: '简单工具，即开即用。',
-                heroTitleHighlight: '实用工具',
-                heroTitleRest: '，拒绝噪音。',
-                heroSubtitle: '精选轻量级静态工具，覆盖效率、计算与日常使用场景。无需注册，没有广告干扰，打开即可使用。',
-                toolTitle: '大模型 Token 成本计算器',
-                toolDescription: '统计 16+ 主流大模型的 Token 数量并估算 API 成本，快速对比价格、规划预算。',
-                toolCta: '打开工具',
-                footerText: '© 2026 xyzstudio。所有工具均在浏览器本地运行。'
-            }
-        };
-
-        function t(key) {
-            const dict = I18N[currentLanguage] || I18N.en;
-            return dict[key] !== undefined ? dict[key] : (I18N.en[key] !== undefined ? I18N.en[key] : key);
-        }
-
-        function updateLanguageToggle() {
-            const toggle = document.getElementById('langToggle');
-            if (!toggle) return;
-
-            toggle.querySelectorAll('[data-lang]').forEach(option => {
-                const isActive = option.dataset.lang === currentLanguage;
-                option.classList.toggle('bg-primary', isActive);
-                option.classList.toggle('text-white', isActive);
-                option.classList.toggle('bg-transparent', !isActive);
-                option.classList.toggle('text-gray-400', !isActive);
-                option.setAttribute('aria-pressed', String(isActive));
-            });
-
-            toggle.setAttribute('aria-label', currentLanguage === 'en' ? 'Language: English' : '语言：中文');
-        }
-
-        function applyLanguage(lang, persist) {
-            currentLanguage = lang === 'zh' ? 'zh' : 'en';
-
-            if (persist) {
-                try {
-                    localStorage.setItem(LANG_STORAGE_KEY, currentLanguage);
-                } catch (error) {
-                    // 隐私模式下静默降级
+            // 将十六进制色值转为带透明度的 rgba，用于图标 tile 的浅底与描边
+            function hexToRgba(hex, alpha) {
+                var value = String(hex || '').replace('#', '');
+                if (value.length === 3) {
+                    value = value.charAt(0) + value.charAt(0) + value.charAt(1) + value.charAt(1) + value.charAt(2) + value.charAt(2);
                 }
+                if (!/^[0-9a-fA-F]{6}$/.test(value)) {
+                    return 'rgba(59, 130, 246, ' + alpha + ')';
+                }
+                var r = parseInt(value.slice(0, 2), 16);
+                var g = parseInt(value.slice(2, 4), 16);
+                var b = parseInt(value.slice(4, 6), 16);
+                return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alpha + ')';
             }
 
-            document.documentElement.lang = currentLanguage === 'zh' ? 'zh-CN' : 'en';
-            document.title = t('pageTitle');
+            // 依据 XYZ.TOOLS 注册表与当前语言渲染工具卡片，不在 HTML 中硬编码
+            function renderTools() {
+                var grid = document.getElementById('toolGrid');
+                if (!grid || !window.XYZ || !Array.isArray(XYZ.TOOLS)) return;
 
-            document.querySelectorAll('[data-i18n]').forEach(element => {
-                element.textContent = t(element.dataset.i18n);
-            });
+                var lang = XYZ.getLang();
+                var useZh = lang === 'zh';
 
-            updateLanguageToggle();
-        }
+                grid.innerHTML = '';
 
-        function initI18n() {
-            let savedLang = null;
-            try {
-                savedLang = localStorage.getItem(LANG_STORAGE_KEY);
-            } catch (error) {
-                savedLang = null;
-            }
+                XYZ.TOOLS.forEach(function (tool) {
+                    var name = (useZh && tool.nameZh) ? tool.nameZh : tool.nameEn;
+                    var description = (useZh && tool.descriptionZh) ? tool.descriptionZh : tool.descriptionEn;
 
-            // 优先级：localStorage 手动记录 > 浏览器语言 > 默认英文
-            const manualLang = savedLang === 'zh' || savedLang === 'en' ? savedLang : null;
-            const browserLang = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
-            const detectedLang = browserLang.startsWith('zh') ? 'zh' : 'en';
-            const initialLang = manualLang || detectedLang;
+                    var card = document.createElement('a');
+                    card.className = 'xyz-card tool-card flex h-full flex-col';
+                    card.href = tool.url;
+                    card.style.setProperty('--tool-accent', tool.accent);
 
-            // 首次访问按浏览器语言识别，并写入本地存储
-            applyLanguage(initialLang, !manualLang);
+                    card.innerHTML =
+                        '<span class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border" style="background-color: ' + hexToRgba(tool.accent, 0.1) + '; border-color: ' + hexToRgba(tool.accent, 0.25) + '; color: ' + tool.accent + ';">' +
+                            tool.icon +
+                        '</span>' +
+                        '<h3 class="mb-0 text-xl font-semibold" style="color: var(--text-1);">' + name + '</h3>' +
+                        '<p class="mt-2 flex-1 text-sm" style="color: var(--text-2);">' + description + '</p>' +
+                        '<span class="tool-cta mt-5 inline-flex items-center gap-1 text-sm font-medium">' +
+                            '<span data-i18n="toolCta">Open tool</span>' +
+                            '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>' +
+                        '</span>';
 
-            const toggle = document.getElementById('langToggle');
-            if (toggle) {
-                toggle.addEventListener('click', function(event) {
-                    const option = event.target.closest('[data-lang]');
-                    if (!option) return;
-                    const nextLang = option.dataset.lang === 'zh' ? 'zh' : 'en';
-                    if (nextLang === currentLanguage) return;
-                    applyLanguage(nextLang, true);
+                    grid.appendChild(card);
                 });
             }
-        }
 
-        document.addEventListener('DOMContentLoaded', initI18n);
+            // 先渲染卡片，再由公共层初始化语言，确保动态生成的 CTA 也被翻译
+            renderTools();
+
+            var i18n = XYZ.initI18n({
+                storageKey: 'xyzstudioLang',
+                toggleId: 'langToggle',
+                dict: {
+                    en: {
+                        navSlogan: 'Simple tools, built to work.',
+                        heroTitleHighlight: 'Useful tools',
+                        heroTitleRest: ', no noise.',
+                        heroSubtitle: 'A curated collection of lightweight, no-signup online utilities that run in your browser.',
+                        toolCta: 'Open tool',
+                        footerCopyright: '© 2026 XYZ Studio · All tools run locally in your browser.',
+                        footerPrivacy: 'Privacy Policy',
+                        footerDisclaimer: 'Disclaimer',
+                        footerContact: 'Contact'
+                    },
+                    zh: {
+                        navSlogan: '简单工具，即开即用。',
+                        heroTitleHighlight: '实用工具',
+                        heroTitleRest: '，拒绝噪音。',
+                        heroSubtitle: '精选轻量级在线工具，无需注册，全部在你的浏览器中运行。',
+                        toolCta: '打开工具',
+                        footerCopyright: '© 2026 XYZ Studio · 所有工具均在浏览器本地运行。',
+                        footerPrivacy: '隐私政策',
+                        footerDisclaimer: '免责声明',
+                        footerContact: '联系我们'
+                    }
+                }
+            });
+
+            // 语言切换完成后重绘工具网格，保证标题、描述与 CTA 同步
+            var toggle = document.getElementById('langToggle');
+            if (toggle) {
+                toggle.addEventListener('click', function (event) {
+                    var target = event.target;
+                    var option = target && target.closest ? target.closest('[data-lang]') : null;
+                    if (!option) return;
+
+                    // 等待 common.js 的语言切换处理完成后再重绘
+                    setTimeout(function () {
+                        renderTools();
+                        i18n.applyLanguage(i18n.getLang(), false);
+                    }, 0);
+                });
+            }
+        })();
     </script>
 
 </body>

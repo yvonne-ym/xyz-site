@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact | xyzstudio</title>
+    <meta name="description" content="Contact xyzstudio for bug reports, data corrections, and collaboration suggestions.">
+    <link rel="canonical" href="https://xyzstudio.cc/contact.html">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="xyzstudio">
+    <meta property="og:title" content="Contact | xyzstudio">
+    <meta property="og:description" content="Contact xyzstudio for bug reports, data corrections, and collaboration suggestions.">
+    <meta property="og:url" content="https://xyzstudio.cc/contact.html">
+    <meta property="og:locale" content="en_US">
+
+    <meta name="theme-color" content="#0f172a">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6'
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="stylesheet" href="./assets/theme.css">
+
+    <style>
+        /* 合规页局部样式：仅使用 theme.css 的中性变量 */
+        .site-header {
+            background-color: rgba(15, 23, 42, 0.8);
+            border-color: var(--border);
+        }
+
+        .site-brand {
+            color: var(--text-1);
+        }
+
+        .site-brand:hover {
+            color: var(--text-1);
+            text-decoration: none;
+        }
+
+        .back-arrow {
+            color: var(--text-2);
+        }
+    </style>
+</head>
+<body class="flex min-h-screen flex-col">
+
+    <!-- ========== 顶部导航 ========== -->
+    <header class="site-header sticky top-0 z-50 border-b backdrop-blur-sm">
+        <div class="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
+            <a href="index.html" class="site-brand flex items-center gap-2 text-base font-semibold tracking-tight">
+                <span class="back-arrow" aria-hidden="true">←</span>
+                <span>xyzstudio</span>
+            </a>
+            <div id="langToggle" class="inline-flex items-center gap-0.5 rounded-full p-0.5" style="border: 1px solid var(--border); background-color: var(--color-input);" role="group" aria-label="Language switch">
+                <button type="button" data-lang="en" aria-pressed="true" class="rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-white transition-all duration-200 sm:px-3 sm:text-sm">EN</button>
+                <button type="button" data-lang="zh" aria-pressed="false" class="rounded-full bg-transparent px-2.5 py-1 text-xs font-medium text-gray-400 transition-all duration-200 sm:px-3 sm:text-sm">中文</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========== 主体内容 ========== -->
+    <main class="flex-1">
+        <div class="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 md:py-16">
+            <h1 data-i18n="heading">Contact</h1>
+            <p class="mt-3" style="color: var(--text-2);" data-i18n="intro">For bug reports, data corrections, or collaboration suggestions, please email us.</p>
+
+            <div class="xyz-panel mt-8">
+                <p class="text-sm font-medium" style="color: var(--text-2);" data-i18n="emailLabel">Email</p>
+                <a class="mt-2 inline-block text-xl font-semibold" href="mailto:xyztools@126.com">xyztools@126.com</a>
+            </div>
+
+            <article class="xyz-card mt-6 space-y-8" style="color: var(--text-2);">
+                <section>
+                    <h2 class="text-lg font-semibold" data-i18n="purposeTitle">What to contact us about</h2>
+                    <p class="mt-2 text-sm leading-relaxed" data-i18n="purposeText">We welcome bug reports, data corrections, and collaboration suggestions.</p>
+                </section>
+
+                <section>
+                    <h2 class="text-lg font-semibold" data-i18n="detailsTitle">Include these details</h2>
+                    <p class="mt-2 text-sm leading-relaxed" data-i18n="detailsText">When reporting an issue, please include the tool name and any relevant city or parameters so we can reproduce it quickly.</p>
+                </section>
+
+                <section>
+                    <h2 class="text-lg font-semibold" data-i18n="replyTitle">Response time</h2>
+                    <p class="mt-2 text-sm leading-relaxed" data-i18n="replyText">We aim to reply within a few business days, but response times are not guaranteed.</p>
+                </section>
+            </article>
+        </div>
+    </main>
+
+    <!-- ========== 页脚 ========== -->
+    <footer class="mt-auto border-t" style="border-color: var(--border);">
+        <div class="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
+            <div class="flex flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
+                <p class="text-sm" style="color: var(--text-3);" data-i18n="footerCopyright">© 2026 XYZ Studio · All tools run locally in your browser.</p>
+                <nav class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2" aria-label="Footer">
+                    <a class="xyz-footer-link" href="privacy.html" data-i18n="footerPrivacy">Privacy Policy</a>
+                    <a class="xyz-footer-link" href="disclaimer.html" data-i18n="footerDisclaimer">Disclaimer</a>
+                    <a class="xyz-footer-link" href="contact.html" data-i18n="footerContact">Contact</a>
+                </nav>
+            </div>
+        </div>
+    </footer>
+
+    <script src="./assets/common.js"></script>
+    <script>
+        XYZ.initI18n({
+            storageKey: 'xyzstudioLang',
+            toggleId: 'langToggle',
+            dict: {
+                en: {
+                    heading: 'Contact',
+                    intro: 'For bug reports, data corrections, or collaboration suggestions, please email us.',
+                    emailLabel: 'Email',
+                    purposeTitle: 'What to contact us about',
+                    purposeText: 'We welcome bug reports, data corrections, and collaboration suggestions.',
+                    detailsTitle: 'Include these details',
+                    detailsText: 'When reporting an issue, please include the tool name and any relevant city or parameters so we can reproduce it quickly.',
+                    replyTitle: 'Response time',
+                    replyText: 'We aim to reply within a few business days, but response times are not guaranteed.',
+                    footerCopyright: '© 2026 XYZ Studio · All tools run locally in your browser.',
+                    footerPrivacy: 'Privacy Policy',
+                    footerDisclaimer: 'Disclaimer',
+                    footerContact: 'Contact'
+                },
+                zh: {
+                    heading: '联系我们',
+                    intro: '如需反馈 Bug、纠正数据或提出合作建议，请通过邮件联系我们。',
+                    emailLabel: '电子邮箱',
+                    purposeTitle: '联系范围',
+                    purposeText: '欢迎提交 Bug 反馈、数据纠错与合作建议。',
+                    detailsTitle: '请注明这些信息',
+                    detailsText: '反馈问题时，请注明工具名称及相关城市或参数，以便我们快速复现。',
+                    replyTitle: '回复时效',
+                    replyText: '我们通常会在数个工作日内回复，但不作时效承诺。',
+                    footerCopyright: '© 2026 XYZ Studio · 所有工具均在浏览器本地运行。',
+                    footerPrivacy: '隐私政策',
+                    footerDisclaimer: '免责声明',
+                    footerContact: '联系我们'
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

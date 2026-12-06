@@ -118,14 +118,16 @@
 
     /**
      * 工具注册表。每个工具记录包含：
-     *   id / name / description / url / accent / icon
+     *   id / nameEn / nameZh / descriptionEn / descriptionZh / url / accent / icon
      * 供首页与公共导航复用；新增工具时在数组末尾追加即可。
      */
     XYZ.TOOLS = [
         {
             id: 'token-calculator',
-            name: 'LLM Token Cost Calculator',
-            description: 'Count tokens and estimate API costs across major LLMs.',
+            nameEn: 'LLM Token Cost Calculator',
+            nameZh: '大模型 Token 成本计算器',
+            descriptionEn: 'Count tokens and estimate API costs across major LLMs.',
+            descriptionZh: '统计主流大模型的 Token 数量并估算 API 成本。',
             url: './token-calculator/index.html',
             accent: '#3b82f6',
             icon: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>'
