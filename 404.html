@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page not found | xyzstudio</title>
+    <meta name="description" content="The page you requested could not be found. Return to the xyzstudio homepage or open the LLM token cost calculator.">
+    <link rel="canonical" href="https://xyzstudio.cc/404.html">
+    <meta name="robots" content="noindex,follow">
+    <meta name="theme-color" content="#0f172a">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6'
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="stylesheet" href="./assets/theme.css">
+
+    <style>
+        /* 404 页局部样式：仅使用 theme.css 的中性变量与品牌渐变 */
+        .site-header {
+            background-color: rgba(15, 23, 42, 0.8);
+            border-color: var(--border);
+        }
+
+        .site-brand {
+            color: var(--text-1);
+        }
+
+        .site-brand:hover {
+            color: var(--text-1);
+            text-decoration: none;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+
+        .primary-action {
+            background-color: var(--accent, #3b82f6);
+            border-color: transparent;
+            color: #ffffff;
+        }
+
+        .primary-action:hover {
+            border-color: transparent;
+            filter: brightness(1.08);
+        }
+    </style>
+</head>
+<body class="flex min-h-screen flex-col">
+
+    <!-- ========== 顶部导航 ========== -->
+    <header class="site-header sticky top-0 z-50 border-b backdrop-blur-sm">
+        <div class="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
+            <a href="index.html" class="site-brand flex min-w-0 items-center gap-2">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 text-[11px] font-extrabold leading-none tracking-tight text-white">XYZ</span>
+                <span class="truncate text-base font-semibold tracking-tight sm:text-lg">xyzstudio</span>
+            </a>
+            <div id="langToggle" class="inline-flex items-center gap-0.5 rounded-full p-0.5" style="border: 1px solid var(--border); background-color: var(--color-input);" role="group" aria-label="Language switch">
+                <button type="button" data-lang="en" aria-pressed="true" class="rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-white transition-all duration-200 sm:px-3 sm:text-sm">EN</button>
+                <button type="button" data-lang="zh" aria-pressed="false" class="rounded-full bg-transparent px-2.5 py-1 text-xs font-medium text-gray-400 transition-all duration-200 sm:px-3 sm:text-sm">中文</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========== 主体内容 ========== -->
+    <main class="flex flex-1 items-center justify-center px-4 py-16 sm:px-6">
+        <section class="xyz-card w-full max-w-xl text-center">
+            <p class="gradient-text text-6xl font-extrabold" aria-hidden="true">404</p>
+            <h1 class="mb-0 mt-4 text-3xl font-bold" data-i18n="heading">Page not found</h1>
+            <p class="mt-3 text-sm" style="color: var(--text-2);" data-i18n="message">The page you are looking for does not exist or may have moved.</p>
+            <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <a class="xyz-btn primary-action w-full sm:w-auto" href="index.html" data-i18n="homeCta">Back to home</a>
+                <a class="xyz-btn w-full sm:w-auto" href="./token-calculator/index.html" data-i18n="toolCta">Open Token Calculator</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========== 页脚 ========== -->
+    <footer class="mt-auto border-t" style="border-color: var(--border);">
+        <div class="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
+            <div class="flex flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
+                <p class="text-sm" style="color: var(--text-3);" data-i18n="footerCopyright">© 2026 XYZ Studio · All tools run locally in your browser.</p>
+                <nav class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2" aria-label="Footer">
+                    <a class="xyz-footer-link" href="privacy.html" data-i18n="footerPrivacy">Privacy Policy</a>
+                    <a class="xyz-footer-link" href="disclaimer.html" data-i18n="footerDisclaimer">Disclaimer</a>
+                    <a class="xyz-footer-link" href="contact.html" data-i18n="footerContact">Contact</a>
+                </nav>
+            </div>
+        </div>
+    </footer>
+
+    <script src="./assets/common.js"></script>
+    <script>
+        XYZ.initI18n({
+            storageKey: 'xyzstudioLang',
+            toggleId: 'langToggle',
+            dict: {
+                en: {
+                    pageTitle: 'Page not found | xyzstudio',
+                    heading: 'Page not found',
+                    message: 'The page you are looking for does not exist or may have moved.',
+                    homeCta: 'Back to home',
+                    toolCta: 'Open Token Calculator',
+                    footerCopyright: '© 2026 XYZ Studio · All tools run locally in your browser.',
+                    footerPrivacy: 'Privacy Policy',
+                    footerDisclaimer: 'Disclaimer',
+                    footerContact: 'Contact'
+                },
+                zh: {
+                    pageTitle: '页面未找到 | xyzstudio',
+                    heading: '页面未找到',
+                    message: '你访问的页面不存在，或已被移动。',
+                    homeCta: '返回首页',
+                    toolCta: '打开 Token 计算器',
+                    footerCopyright: '© 2026 XYZ Studio · 所有工具均在浏览器本地运行。',
+                    footerPrivacy: '隐私政策',
+                    footerDisclaimer: '免责声明',
+                    footerContact: '联系我们'
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
