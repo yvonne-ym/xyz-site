@@ -12,7 +12,7 @@
     <meta property="og:site_name" content="xyzstudio">
     <meta property="og:title" content="LLM Token & API Cost Calculator | xyzstudio">
     <meta property="og:description" content="Count tokens and estimate API costs across GPT, Claude, Gemini, DeepSeek, and GLM with up-to-date pricing and a browser-local calculator.">
-    <meta property="og:url" content="https://xyzstudio.cc/token-calculator/">
+    <meta property="og:url" content="https://xyzstudio.cc/token-calculator/index.html">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary">
@@ -49,14 +49,40 @@
             }
         }
     </style>
+
+    <style>
+        #headerToolTitle {
+            opacity: 0;
+            transform: translateY(4px);
+            pointer-events: none;
+            transition: opacity 200ms ease, transform 200ms ease;
+        }
+
+        #headerToolTitle.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #headerToolTitle,
+            #headerToolTitle.is-visible {
+                transform: none;
+                transition: opacity 200ms ease;
+            }
+        }
+    </style>
 </head>
 <body class="bg-dark text-gray-100 min-h-screen flex flex-col">
 
     <!-- ========== 顶部导航 ========== -->
     <header class="border-b border-gray-800 bg-dark/80 backdrop-blur-sm sticky top-0 z-50">
         <div class="container mx-auto px-4 py-4 flex justify-between items-center gap-3">
-            <div class="flex min-w-0 items-center gap-2">
-                <h1 class="truncate text-base font-bold text-white sm:text-xl" data-i18n="navTitle">LLM Token Cost Calculator</h1>
+            <div class="flex min-w-0 flex-1 items-center gap-2">
+                <a href="../index.html" class="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-slate-400 transition-colors hover:text-primary">
+                    <span aria-hidden="true">←</span>
+                    <span>xyzstudio</span>
+                </a>
+                <span id="headerToolTitle" data-i18n="navTitle" class="hidden max-w-xs min-w-0 truncate border-l border-gray-700 pl-2.5 text-sm font-semibold text-gray-200 md:inline-block">LLM Token Cost Calculator</span>
             </div>
             <div class="flex shrink-0 items-center">
                 <div id="langToggle" class="inline-flex items-center gap-0.5 rounded-full border border-gray-700 bg-gray-900 p-0.5" role="group" aria-label="Language switch">
@@ -72,8 +98,9 @@
         
         <!-- 标题区 -->
         <div class="text-center mb-10 max-w-4xl mx-auto">
-            <h2 class="text-3xl md:text-4xl font-bold mb-3" data-i18n="heroTitle">Calculate API Cost Instantly</h2>
-            <p class="text-gray-400 text-lg" data-i18n="heroSubtitle">Count tokens and estimate API costs across all major large language models</p>
+            <h1 class="text-3xl md:text-4xl font-bold mb-3" data-i18n="navTitle">LLM Token Cost Calculator</h1>
+            <p class="text-lg md:text-xl font-semibold text-gray-200 mb-2" data-i18n="heroTitle">Calculate API Cost Instantly</p>
+            <p class="text-gray-400 text-base md:text-lg" data-i18n="heroSubtitle">Count tokens and estimate API costs across all major large language models</p>
         </div>
 
         <div class="max-w-4xl mx-auto space-y-8">
@@ -224,13 +251,21 @@
     </main>
 
     <!-- ========== 页脚 ========== -->
-    <footer class="border-t border-gray-800 py-6 mt-8">
-        <div class="container mx-auto px-4 text-center text-gray-500 text-sm">
-            <p data-i18n="footerText">© 2026 xyzstudio.cc | Neutral third-party LLM API cost reference tool</p>
+    <footer class="mt-auto border-t border-gray-800 py-6">
+        <div class="mx-auto w-full max-w-4xl px-4 sm:px-6">
+            <div class="flex flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
+                <p class="text-sm text-slate-500" data-i18n="footerCopyright">© 2026 XYZ Studio · All tools run locally in your browser.</p>
+                <nav class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2" aria-label="Footer">
+                    <a class="text-sm text-slate-500 transition-colors hover:text-slate-400" href="../privacy.html" data-i18n="footerPrivacy">Privacy Policy</a>
+                    <a class="text-sm text-slate-500 transition-colors hover:text-slate-400" href="../disclaimer.html" data-i18n="footerDisclaimer">Disclaimer</a>
+                    <a class="text-sm text-slate-500 transition-colors hover:text-slate-400" href="../contact.html" data-i18n="footerContact">Contact</a>
+                </nav>
+            </div>
         </div>
     </footer>
 
     <!-- ========== JavaScript 逻辑 ========== -->
+    <script src="../assets/common.js"></script>
     <script>
         // ==============================================
         // 阶段1已完成：基础数据与页面初始化
@@ -968,12 +1003,39 @@
         // 阶段4已完成：中英双语切换 + 成本摘要复制
         // ==============================================
 
-        const LANG_STORAGE_KEY = 'llmTokenCalcLang';
+        const LANG_STORAGE_KEY = 'xyzstudioLang';
+        const LEGACY_LANG_STORAGE_KEY = 'llmTokenCalcLang';
         let currentLanguage = 'en';
         let copyFeedbackTimer = null;
 
         function getLanguage() {
             return currentLanguage;
+        }
+
+        // 读取语言偏好：新键优先，其次旧键；无效值返回 null
+        function readStoredLang() {
+            try {
+                const current = localStorage.getItem(LANG_STORAGE_KEY);
+                if (current === 'zh' || current === 'en') return current;
+                const legacy = localStorage.getItem(LEGACY_LANG_STORAGE_KEY);
+                if (legacy === 'zh' || legacy === 'en') return legacy;
+            } catch (error) {
+                // 隐私模式下无法读取本地存储
+            }
+            return null;
+        }
+
+        // 持久化语言：统一写新键，旧键保留作为回退读取来源
+        function persistLanguage(lang) {
+            if (window.XYZ && typeof XYZ.setLang === 'function') {
+                XYZ.setLang(lang);
+                return;
+            }
+            try {
+                localStorage.setItem(LANG_STORAGE_KEY, lang);
+            } catch (error) {
+                // 隐私模式下无法写入本地存储时静默降级
+            }
         }
 
         const I18N = {
@@ -1027,6 +1089,10 @@
                 faqQ3: 'How often is pricing updated?',
                 faqA3: 'Pricing data is reviewed and updated monthly, or immediately when vendors announce official pricing changes.',
                 footerText: '© 2026 xyzstudio.cc | Neutral third-party LLM API cost reference tool',
+                footerCopyright: '© 2026 XYZ Studio · All tools run locally in your browser.',
+                footerPrivacy: 'Privacy Policy',
+                footerDisclaimer: 'Disclaimer',
+                footerContact: 'Contact',
                 'modelDesc_gpt-6-2-astra': "OpenAI's flagship model for demanding reasoning, complex agentic workflows, and high-stakes decisions that require maximum accuracy and reliability.",
                 'modelDesc_gpt-6-2-sol': 'A balanced general-purpose workhorse for enterprise chat, content generation, and everyday automation at predictable, moderate cost.',
                 'modelDesc_gpt-6-1-terra': 'A cost-efficient, high-throughput model built for reliable batch processing, large-scale automation, and latency-sensitive production workloads.',
@@ -1117,6 +1183,10 @@
                 faqQ3: '定价多久更新一次？',
                 faqA3: '定价数据每月审查和更新；当厂商公布官方调价时，我们会立即更新。',
                 footerText: '© 2026 xyzstudio.cc | 中立的第三方大模型 API 成本参考工具',
+                footerCopyright: '© 2026 XYZ Studio · 所有工具均在浏览器本地运行。',
+                footerPrivacy: '隐私政策',
+                footerDisclaimer: '免责声明',
+                footerContact: '联系我们',
                 'modelDesc_gpt-6-2-astra': 'OpenAI 旗舰模型，面向高难度推理、复杂智能体工作流与高价值决策，强调最高准确性与可靠性。',
                 'modelDesc_gpt-6-2-sol': '均衡的通用型主力模型，适用于企业对话、内容生成与日常自动化，成本适中且表现稳定。',
                 'modelDesc_gpt-6-1-terra': '高性价比高吞吐模型，适合批量处理、大规模自动化以及对延迟敏感的生产工作负载。',
@@ -1176,11 +1246,7 @@
             currentLanguage = lang === 'zh' ? 'zh' : 'en';
 
             if (persist) {
-                try {
-                    localStorage.setItem(LANG_STORAGE_KEY, currentLanguage);
-                } catch (error) {
-                    // 隐私模式下无法写入本地存储时静默降级
-                }
+                persistLanguage(currentLanguage);
             }
 
             document.documentElement.lang = currentLanguage === 'zh' ? 'zh-CN' : 'en';
@@ -1281,21 +1347,14 @@
         }
 
         function initI18n() {
-            let savedLang = null;
-            try {
-                savedLang = localStorage.getItem(LANG_STORAGE_KEY);
-            } catch (error) {
-                savedLang = null;
-            }
-
-            // 优先级：localStorage 手动记录 > 浏览器语言 > 默认英文
-            const manualLang = savedLang === 'zh' || savedLang === 'en' ? savedLang : null;
+            // 优先级：新键 xyzstudioLang > 旧键 llmTokenCalcLang > 浏览器语言 > 英文
+            const manualLang = readStoredLang();
             const browserLang = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
             const detectedLang = browserLang.startsWith('zh') ? 'zh' : 'en';
             const initialLang = manualLang || detectedLang;
 
-            // 首次访问按浏览器语言识别，并写入本地存储
-            applyLanguage(initialLang, !manualLang);
+            // 一旦确定语言，统一持久化到新键；旧键保留不删除
+            applyLanguage(initialLang, true);
 
             const toggle = document.getElementById('langToggle');
             if (toggle) {
@@ -1313,6 +1372,37 @@
             initCopyButton();
             initI18n();
         });
+
+        // 顶栏标题渐进显示：Hero H1 离开视口后淡入
+        function initHeaderToolTitle() {
+            const headerTitle = document.getElementById('headerToolTitle');
+            const heroTitle = document.querySelector('h1[data-i18n="navTitle"]');
+            if (!headerTitle || !heroTitle) return;
+
+            function setVisible(visible) {
+                headerTitle.classList.toggle('is-visible', visible);
+            }
+
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver(function(entries) {
+                    entries.forEach(function(entry) {
+                        setVisible(!entry.isIntersecting);
+                    });
+                }, { threshold: 0 });
+                observer.observe(heroTitle);
+                return;
+            }
+
+            // 降级：以 Hero H1 底部位置作为阈值
+            function updateOnScroll() {
+                setVisible(heroTitle.getBoundingClientRect().bottom <= 0);
+            }
+            window.addEventListener('scroll', updateOnScroll, { passive: true });
+            window.addEventListener('resize', updateOnScroll);
+            updateOnScroll();
+        }
+
+        document.addEventListener('DOMContentLoaded', initHeaderToolTitle);
     </script>
 
     <!-- 结构化数据：SoftwareApplication -->
