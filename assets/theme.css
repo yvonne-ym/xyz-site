@@ -1,0 +1,258 @@
+/*!
+ * xyzstudio 公共主题（assets/theme.css）
+ * ---------------------------------------------------------------------------
+ * 本文件承载全站设计外壳（Shell）：中性色板、基础排版与 xyz- 组件。
+ *
+ * 约束：
+ *   1. Shell 中性色板只在本文件定义，工具页不得修改：
+ *      --color-dark / --color-card / --color-input / --border /
+ *      --text-1 / --text-2 / --text-3 / --radius
+ *   2. 工具页只能覆盖主/辅强调色（默认变量名：--accent / --accent-2）。
+ *   3. 主辅色由各工具 Skin 在页面局部声明（如页面 <style> 中覆盖 :root 变量）。
+ *
+ * 无 Tailwind、无外部依赖，可直接以 <link rel="stylesheet" href="assets/theme.css"> 引入。
+ * ---------------------------------------------------------------------------
+ */
+
+:root {
+    /* Shell 中性色板 */
+    --color-dark: #0f172a;
+    --color-card: #1e293b;
+    --color-input: #0f172a;
+    --border: rgba(148, 163, 184, 0.16);
+    --text-1: #f1f5f9;
+    --text-2: #94a3b8;
+    --text-3: #64748b;
+    --radius: 0.75rem;
+
+    /* 主/辅色不在此声明：由各工具 Skin 在页面局部声明 --accent / --accent-2 */
+}
+
+/* ---------- 基础样式 ---------- */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-dark);
+    color: var(--text-1);
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+    color: var(--accent, #3b82f6);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* 标题字重与字号节奏 */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    margin: 0 0 0.5em;
+    color: var(--text-1);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+}
+
+h1 {
+    font-size: clamp(1.875rem, 4vw, 2.5rem);
+}
+
+h2 {
+    font-size: clamp(1.375rem, 2.5vw, 1.75rem);
+}
+
+h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+h4 {
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+h5 {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+h6 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-2);
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+::selection {
+    background: var(--accent, #3b82f6);
+    color: #ffffff;
+}
+
+/* ---------- 组件：卡片 ---------- */
+
+.xyz-card {
+    background-color: var(--color-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+/* ---------- 组件：按钮 ---------- */
+
+.xyz-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background-color: var(--color-input);
+    color: var(--text-1);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.xyz-btn:hover {
+    border-color: var(--accent, #3b82f6);
+}
+
+.xyz-btn:focus-visible {
+    outline: 2px solid var(--accent, #3b82f6);
+    outline-offset: 2px;
+}
+
+.xyz-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ---------- 组件：输入框 ---------- */
+
+.xyz-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background-color: var(--color-input);
+    color: var(--text-1);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.xyz-input::placeholder {
+    color: var(--text-3);
+}
+
+.xyz-input:focus {
+    border-color: var(--accent, #3b82f6);
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #3b82f6) 25%, transparent);
+}
+
+.xyz-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ---------- 组件：统计块 ---------- */
+
+.xyz-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-input);
+    text-align: center;
+}
+
+.xyz-stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--accent, #3b82f6);
+}
+
+.xyz-stat-label {
+    font-size: 0.75rem;
+    color: var(--text-2);
+}
+
+/* ---------- 组件：信息面板 ---------- */
+
+.xyz-panel {
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background-color: rgba(30, 41, 59, 0.6);
+    color: var(--text-2);
+}
+
+.xyz-panel h1,
+.xyz-panel h2,
+.xyz-panel h3,
+.xyz-panel h4,
+.xyz-panel h5,
+.xyz-panel h6 {
+    color: var(--text-1);
+}
+
+.xyz-panel > :first-child {
+    margin-top: 0;
+}
+
+.xyz-panel > :last-child {
+    margin-bottom: 0;
+}
+
+/* ---------- 组件：页脚链接 ---------- */
+
+.xyz-footer-link {
+    color: var(--text-3);
+    font-size: 0.875rem;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.xyz-footer-link:hover {
+    color: var(--text-2);
+    text-decoration: none;
+}
