@@ -3,21 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LLM Token & API Cost Calculator | xyzstudio</title>
-    <meta name="description" content="Free online token counter and API cost calculator for all major LLMs: GPT, Claude, Gemini, DeepSeek and more. Calculate real-time pricing and compare costs across models.">
-    <link rel="canonical" href="https://xyzstudio.cc/token-calculator/index.html">
+    <title>LLM Token & API Cost Calculator — Compare GPT, Claude, Gemini Pricing</title>
+    <meta name="description" content="Free browser-based token counter and API cost calculator comparing 16+ major LLMs including GPT, Claude, Gemini, DeepSeek and GLM. Estimate per-call, daily, monthly and yearly costs.">
+    <link rel="canonical" href="https://xyzstudio.cc/token-calculator/">
     <meta name="keywords" content="LLM token calculator, API cost calculator, GPT pricing, Claude token cost, AI API price comparison">
     <meta name="author" content="xyzstudio.cc">
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="xyzstudio">
-    <meta property="og:title" content="LLM Token & API Cost Calculator | xyzstudio">
-    <meta property="og:description" content="Count tokens and estimate API costs across GPT, Claude, Gemini, DeepSeek, and GLM with up-to-date pricing and a browser-local calculator.">
-    <meta property="og:url" content="https://xyzstudio.cc/token-calculator/index.html">
+    <meta property="og:title" content="LLM Token & API Cost Calculator — Compare GPT, Claude, Gemini Pricing">
+    <meta property="og:description" content="Free browser-based token counter and API cost calculator comparing 16+ major LLMs including GPT, Claude, Gemini, DeepSeek and GLM. Estimate per-call, daily, monthly and yearly costs.">
+    <meta property="og:url" content="https://xyzstudio.cc/token-calculator/">
+    <meta property="og:image" content="../assets/og-cover.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="LLM Token & API Cost Calculator | xyzstudio">
-    <meta name="twitter:description" content="Free online token counter and API cost calculator for all major LLMs: GPT, Claude, Gemini, DeepSeek and more. Calculate real-time pricing and compare costs across models.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="LLM Token & API Cost Calculator — Compare GPT, Claude, Gemini Pricing">
+    <meta name="twitter:description" content="Free browser-based token counter and API cost calculator comparing 16+ major LLMs including GPT, Claude, Gemini, DeepSeek and GLM. Estimate per-call, daily, monthly and yearly costs.">
+    <meta name="twitter:image" content="../assets/og-cover.png">
     
     <!-- 外部依赖 CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -70,6 +75,11 @@
                 transition: opacity 200ms ease;
             }
         }
+
+        /* 成本与统计数字使用等宽数字，避免位数变化时宽度跳动 */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
     </style>
 </head>
 <body class="bg-dark text-gray-100 min-h-screen flex flex-col">
@@ -107,10 +117,17 @@
             
             <!-- ===== 模块1：文本输入与Token统计 ===== -->
             <section class="bg-card rounded-xl p-6 card-shadow transition-colors duration-300">
-                <label class="block text-sm font-medium text-gray-300 mb-2" data-i18n="inputLabel">Input Text / Code</label>
+                <div class="flex items-center justify-between gap-3 mb-2">
+                    <label for="inputText" class="block text-sm font-medium text-gray-300" data-i18n="inputLabel">Input Text / Code</label>
+                    <button id="sampleTextBtn" type="button"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border border-gray-700 bg-gray-900 text-gray-400 hover:border-primary hover:text-white transition-all duration-200"
+                        data-i18n="trySample" data-i18n-aria-label="trySample" aria-label="Try sample text">Try sample text</button>
+                </div>
                 <textarea 
                     id="inputText" 
                     rows="6" 
+                    aria-label="Input Text / Code"
+                    data-i18n-aria-label="inputLabel"
                     class="w-full bg-gray-900 border border-gray-700 rounded-lg p-4 text-gray-100 focus:ring-2 focus:ring-primary focus:border-transparent outline-none resize-none transition-all"
                     placeholder="Paste your text here to count tokens..."
                     data-i18n-placeholder="inputPlaceholder"
@@ -118,26 +135,26 @@
                 
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-5">
                     <div class="bg-gray-900 rounded-lg p-3 text-center">
-                        <div class="text-2xl font-bold text-primary" id="charCount">0</div>
+                        <div class="text-2xl font-bold text-primary tabular-nums" id="charCount">0</div>
                         <div class="text-xs text-gray-400 mt-1" data-i18n="statChars">Characters</div>
                     </div>
                     <div class="bg-gray-900 rounded-lg p-3 text-center">
-                        <div class="text-2xl font-bold text-primary" id="wordCount">0</div>
+                        <div class="text-2xl font-bold text-primary tabular-nums" id="wordCount">0</div>
                         <div class="text-xs text-gray-400 mt-1" data-i18n="statWords">Words</div>
                     </div>
                     <div class="bg-gray-900 rounded-lg p-3 text-center">
-                        <div class="text-2xl font-bold text-primary" id="inputTokens">0</div>
+                        <div class="text-2xl font-bold text-primary tabular-nums" id="inputTokens">0</div>
                         <div class="text-xs text-gray-400 mt-1" data-i18n="statInputTokens">Input Tokens</div>
                     </div>
                     <div class="bg-gray-900 rounded-lg p-3 text-center">
-                        <div class="text-2xl font-bold text-primary" id="outputTokens">0</div>
+                        <div class="text-2xl font-bold text-primary tabular-nums" id="outputTokens">0</div>
                         <div class="text-xs text-gray-400 mt-1" data-i18n="statOutputTokens">Est. Output Tokens</div>
                     </div>
                 </div>
 
                 <div class="mt-5">
                     <label class="block text-sm font-medium text-gray-300 mb-2">
-                        <span data-i18n="multiplierLabel">Output Token Multiplier</span>: <span id="multiplierValue" class="text-primary">1.0x</span>
+                        <span data-i18n="multiplierLabel">Output Token Multiplier</span>: <span id="multiplierValue" class="text-primary tabular-nums">1.0x</span>
                     </label>
                     <input 
                         type="range" 
@@ -146,6 +163,8 @@
                         max="3" 
                         step="0.1" 
                         value="1" 
+                        aria-label="Output Token Multiplier"
+                        data-i18n-aria-label="multiplierLabel"
                         class="w-full accent-primary transition-all duration-200"
                     >
                 </div>
@@ -155,9 +174,11 @@
             <section class="bg-card rounded-xl p-6 card-shadow transition-colors duration-300">
                 <div class="grid md:grid-cols-2 gap-6">
                     <div>
-                        <label class="block text-sm font-medium text-gray-300 mb-2" data-i18n="selectModel">Select Model</label>
+                        <label for="modelSelect" class="block text-sm font-medium text-gray-300 mb-2" data-i18n="selectModel">Select Model</label>
                         <select 
                             id="modelSelect" 
+                            aria-label="Select Model"
+                            data-i18n-aria-label="selectModel"
                             class="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-gray-100 focus:ring-2 focus:ring-primary outline-none transition-all"
                         >
                             <!-- 模型选项由JS动态生成 -->
@@ -165,14 +186,14 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-300 mb-2" data-i18n="costPerCall">Cost Per Call</label>
-                        <div class="text-3xl font-bold text-secondary" id="singleCost">$0.0000</div>
+                        <div class="text-3xl font-bold text-secondary tabular-nums" id="singleCost">$0.0000</div>
                     </div>
                 </div>
 
                 <!-- 批量测算 -->
                 <div class="mt-6 pt-6 border-t border-gray-700">
                     <label class="block text-sm font-medium text-gray-300 mb-2">
-                        <span data-i18n="callsEstimate">Monthly Cost Estimate</span> (<span data-i18n="callsPerDay">Calls per Day</span>: <span id="callsValue" class="text-primary">1000</span>)
+                        <span data-i18n="callsEstimate">Monthly Cost Estimate</span> (<span data-i18n="callsPerDay">Calls per Day</span>: <span id="callsValue" class="text-primary tabular-nums">1000</span>)
                     </label>
                     <input 
                         type="range" 
@@ -181,19 +202,21 @@
                         max="10000" 
                         step="10" 
                         value="1000" 
+                        aria-label="Calls per Day"
+                        data-i18n-aria-label="callsPerDay"
                         class="w-full accent-primary mb-4 transition-all duration-200"
                     >
                     <div class="grid grid-cols-3 gap-4">
                         <div class="bg-gray-900 rounded-lg p-3 text-center">
-                            <div class="text-xl font-bold text-white" id="dailyCost">$0.00</div>
+                            <div class="text-xl font-bold text-white tabular-nums" id="dailyCost">$0.00</div>
                             <div class="text-xs text-gray-400 mt-1" data-i18n="daily">Daily</div>
                         </div>
                         <div class="bg-gray-900 rounded-lg p-3 text-center">
-                            <div class="text-xl font-bold text-white" id="monthlyCost">$0.00</div>
+                            <div class="text-xl font-bold text-white tabular-nums" id="monthlyCost">$0.00</div>
                             <div class="text-xs text-gray-400 mt-1" data-i18n="monthly">Monthly</div>
                         </div>
                         <div class="bg-gray-900 rounded-lg p-3 text-center">
-                            <div class="text-xl font-bold text-white" id="yearlyCost">$0.00</div>
+                            <div class="text-xl font-bold text-white tabular-nums" id="yearlyCost">$0.00</div>
                             <div class="text-xs text-gray-400 mt-1" data-i18n="yearly">Yearly</div>
                         </div>
                     </div>
@@ -229,7 +252,174 @@
                 </div>
             </section>
 
-            <!-- ===== 模块5：FAQ（SEO长尾） ===== -->
+            <!-- ===== 模块5：全模型价格对比表（静态 HTML，源码可直接读取） ===== -->
+            <section aria-labelledby="priceTableTitle">
+                <h2 id="priceTableTitle" class="text-2xl font-bold mb-2" data-i18n="priceTableTitle">All-Model Price Comparison</h2>
+                <p class="text-sm text-gray-400 mb-5" data-i18n="priceTableNote">Prices are per 1M tokens, standard tier; refer to official billing for final charges.</p>
+                <div class="bg-card rounded-xl p-4 md:p-6 card-shadow transition-colors duration-300 overflow-x-auto">
+                    <table class="w-full min-w-[720px] text-sm tabular-nums">
+                        <thead>
+                            <tr class="border-b border-gray-700 text-left text-xs uppercase tracking-wider text-gray-400">
+                                <th scope="col" class="py-3 pr-4 font-medium" data-i18n="thVendor">Vendor</th>
+                                <th scope="col" class="py-3 pr-4 font-medium" data-i18n="thModel">Model</th>
+                                <th scope="col" class="py-3 pr-4 font-medium text-right" data-i18n="thInput">Input</th>
+                                <th scope="col" class="py-3 pr-4 font-medium text-right" data-i18n="thOutput">Output</th>
+                                <th scope="col" class="py-3 pr-4 font-medium text-right" data-i18n="thCache">Cache</th>
+                                <th scope="col" class="py-3 pr-4 font-medium" data-i18n="thContext">Context</th>
+                                <th scope="col" class="py-3 font-medium" data-i18n="thTier">Tier</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-800">
+                            <tr class="hover:bg-gray-800/40 transition-colors duration-150">
+                                <td class="py-2.5 pr-4 text-gray-400">OpenAI</td>
+                                <td class="py-2.5 pr-4 font-medium text-white">GPT-6.2 Astra</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$8.00</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$40.00</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.80</td>
+                                <td class="py-2.5 pr-4 text-gray-400">1.05M</td>
+                                <td class="py-2.5"><span class="inline-flex rounded-full bg-gray-800 px-2 py-0.5 text-xs text-gray-300" data-i18n="catFlagship">Flagship</span></td>
+                            </tr>
+                            <tr class="hover:bg-gray-800/40 transition-colors duration-150">
+                                <td class="py-2.5 pr-4 text-gray-400">OpenAI</td>
+                                <td class="py-2.5 pr-4 font-medium text-white">GPT-6.2 Sol</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$2.00</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$10.00</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.20</td>
+                                <td class="py-2.5 pr-4 text-gray-400">1.05M</td>
+                                <td class="py-2.5"><span class="inline-flex rounded-full bg-gray-800 px-2 py-0.5 text-xs text-gray-300" data-i18n="catGeneral">General Purpose</span></td>
+                            </tr>
+                            <tr class="hover:bg-gray-800/40 transition-colors duration-150">
+                                <td class="py-2.5 pr-4 text-gray-400">OpenAI</td>
+                                <td class="py-2.5 pr-4 font-medium text-white">GPT-6.1 Terra</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$1.00</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$5.00</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.05</td>
+                                <td class="py-2.5 pr-4 text-gray-400">1.05M</td>
+                                <td class="py-2.5"><span class="inline-flex rounded-full bg-gray-800 px-2 py-0.5 text-xs text-gray-300" data-i18n="catCostEfficient">Cost Efficient</span></td>
+                            </tr>
+                            <tr class="hover:bg-gray-800/40 transition-colors duration-150">
+                                <td class="py-2.5 pr-4 text-gray-400">OpenAI</td>
+                                <td class="py-2.5 pr-4 font-medium text-white">GPT-6 Luna</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.10</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.50</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.01</td>
+                                <td class="py-2.5 pr-4 text-gray-400">1.05M</td>
+                                <td class="py-2.5"><span class="inline-flex rounded-full bg-gray-800 px-2 py-0.5 text-xs text-gray-300" data-i18n="catFastLight">Fast &amp; Light</span></td>
+                            </tr>
+                            <tr class="hover:bg-gray-800/40 transition-colors duration-150">
+                                <td class="py-2.5 pr-4 text-gray-400">OpenAI</td>
+                                <td class="py-2.5 pr-4 font-medium text-white">GPT-5.4 mini</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.75</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$4.50</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.075</td>
+                                <td class="py-2.5 pr-4 text-gray-400">128k</td>
+                                <td class="py-2.5"><span class="inline-flex rounded-full bg-gray-800 px-2 py-0.5 text-xs text-gray-300" data-i18n="catFastLight">Fast &amp; Light</span></td>
+                            </tr>
+                            <tr class="hover:bg-gray-800/40 transition-colors duration-150">
+                                <td class="py-2.5 pr-4 text-gray-400">Anthropic</td>
+                                <td class="py-2.5 pr-4 font-medium text-white">Claude Fable 5.2</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$8.00</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$40.00</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.20</td>
+                                <td class="py-2.5 pr-4 text-gray-400">200k</td>
+                                <td class="py-2.5"><span class="inline-flex rounded-full bg-gray-800 px-2 py-0.5 text-xs text-gray-300" data-i18n="catFlagship">Flagship</span></td>
+                            </tr>
+                            <tr class="hover:bg-gray-800/40 transition-colors duration-150">
+                                <td class="py-2.5 pr-4 text-gray-400">Anthropic</td>
+                                <td class="py-2.5 pr-4 font-medium text-white">Claude Opus 5.5</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$4.00</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$20.00</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.20</td>
+                                <td class="py-2.5 pr-4 text-gray-400">200k</td>
+                                <td class="py-2.5"><span class="inline-flex rounded-full bg-gray-800 px-2 py-0.5 text-xs text-gray-300" data-i18n="catFlagship">Flagship</span></td>
+                            </tr>
+                            <tr class="hover:bg-gray-800/40 transition-colors duration-150">
+                                <td class="py-2.5 pr-4 text-gray-400">Anthropic</td>
+                                <td class="py-2.5 pr-4 font-medium text-white">Claude Sonnet 5.5</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$2.00</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$10.00</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.10</td>
+                                <td class="py-2.5 pr-4 text-gray-400">200k</td>
+                                <td class="py-2.5"><span class="inline-flex rounded-full bg-gray-800 px-2 py-0.5 text-xs text-gray-300" data-i18n="catGeneral">General Purpose</span></td>
+                            </tr>
+                            <tr class="hover:bg-gray-800/40 transition-colors duration-150">
+                                <td class="py-2.5 pr-4 text-gray-400">Anthropic</td>
+                                <td class="py-2.5 pr-4 font-medium text-white">Claude Haiku 5.5</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.10</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.50</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.01</td>
+                                <td class="py-2.5 pr-4 text-gray-400">200k</td>
+                                <td class="py-2.5"><span class="inline-flex rounded-full bg-gray-800 px-2 py-0.5 text-xs text-gray-300" data-i18n="catFastLight">Fast &amp; Light</span></td>
+                            </tr>
+                            <tr class="hover:bg-gray-800/40 transition-colors duration-150">
+                                <td class="py-2.5 pr-4 text-gray-400">Google</td>
+                                <td class="py-2.5 pr-4 font-medium text-white">Gemini 3.1 Pro</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$2.00</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$12.00</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-500">—</td>
+                                <td class="py-2.5 pr-4 text-gray-400">1M</td>
+                                <td class="py-2.5"><span class="inline-flex rounded-full bg-gray-800 px-2 py-0.5 text-xs text-gray-300" data-i18n="catFlagship">Flagship</span></td>
+                            </tr>
+                            <tr class="hover:bg-gray-800/40 transition-colors duration-150">
+                                <td class="py-2.5 pr-4 text-gray-400">Google</td>
+                                <td class="py-2.5 pr-4 font-medium text-white">Gemini 3.8 Flash</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.75</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$3.75</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.075</td>
+                                <td class="py-2.5 pr-4 text-gray-400">1M</td>
+                                <td class="py-2.5"><span class="inline-flex rounded-full bg-gray-800 px-2 py-0.5 text-xs text-gray-300" data-i18n="catGeneral">General Purpose</span></td>
+                            </tr>
+                            <tr class="hover:bg-gray-800/40 transition-colors duration-150">
+                                <td class="py-2.5 pr-4 text-gray-400">Google</td>
+                                <td class="py-2.5 pr-4 font-medium text-white">Gemini 3.1 Flash-Lite</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.25</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$1.50</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-500">—</td>
+                                <td class="py-2.5 pr-4 text-gray-400">1M</td>
+                                <td class="py-2.5"><span class="inline-flex rounded-full bg-gray-800 px-2 py-0.5 text-xs text-gray-300" data-i18n="catFastLight">Fast &amp; Light</span></td>
+                            </tr>
+                            <tr class="hover:bg-gray-800/40 transition-colors duration-150">
+                                <td class="py-2.5 pr-4 text-gray-400">DeepSeek</td>
+                                <td class="py-2.5 pr-4 font-medium text-white">DeepSeek V4 Pro</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$1.32</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$3.96</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.044</td>
+                                <td class="py-2.5 pr-4 text-gray-400">128k</td>
+                                <td class="py-2.5"><span class="inline-flex rounded-full bg-gray-800 px-2 py-0.5 text-xs text-gray-300" data-i18n="catCostEfficient">Cost Efficient</span></td>
+                            </tr>
+                            <tr class="hover:bg-gray-800/40 transition-colors duration-150">
+                                <td class="py-2.5 pr-4 text-gray-400">DeepSeek</td>
+                                <td class="py-2.5 pr-4 font-medium text-white">DeepSeek V4.1 Flash</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.30</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$1.20</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">$0.006</td>
+                                <td class="py-2.5 pr-4 text-gray-400">128k</td>
+                                <td class="py-2.5"><span class="inline-flex rounded-full bg-gray-800 px-2 py-0.5 text-xs text-gray-300" data-i18n="catFastLight">Fast &amp; Light</span></td>
+                            </tr>
+                            <tr class="hover:bg-gray-800/40 transition-colors duration-150">
+                                <td class="py-2.5 pr-4 text-gray-400">Zhipu</td>
+                                <td class="py-2.5 pr-4 font-medium text-white">GLM-5.3</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">¥8.00</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">¥28.00</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">¥2.00</td>
+                                <td class="py-2.5 pr-4 text-gray-400">1M</td>
+                                <td class="py-2.5"><span class="inline-flex rounded-full bg-gray-800 px-2 py-0.5 text-xs text-gray-300" data-i18n="catGeneral">General Purpose</span></td>
+                            </tr>
+                            <tr class="hover:bg-gray-800/40 transition-colors duration-150">
+                                <td class="py-2.5 pr-4 text-gray-400">Zhipu</td>
+                                <td class="py-2.5 pr-4 font-medium text-white">GLM-5.3-Flash</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">¥0.80</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">¥2.80</td>
+                                <td class="py-2.5 pr-4 text-right text-gray-300">¥0.23</td>
+                                <td class="py-2.5 pr-4 text-gray-400">1M</td>
+                                <td class="py-2.5"><span class="inline-flex rounded-full bg-gray-800 px-2 py-0.5 text-xs text-gray-300" data-i18n="catFastLight">Fast &amp; Light</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== 模块6：FAQ（SEO长尾） ===== -->
             <section>
                 <h2 class="text-2xl font-bold mb-6" data-i18n="faqTitle">FAQ</h2>
                 <div class="space-y-4">
@@ -244,6 +434,34 @@
                     <div class="bg-card rounded-lg p-5 card-shadow transition-colors duration-300">
                         <h3 class="font-semibold mb-2" data-i18n="faqQ3">How often is pricing updated?</h3>
                         <p class="text-gray-400 text-sm" data-i18n="faqA3">Pricing data is reviewed and updated monthly, or immediately when vendors announce official pricing changes.</p>
+                    </div>
+                    <div class="bg-card rounded-lg p-5 card-shadow transition-colors duration-300">
+                        <h3 class="font-semibold mb-2" data-i18n="faqQ4">How do I estimate my monthly API budget?</h3>
+                        <p class="text-gray-400 text-sm" data-i18n="faqA4">Multiply the average input and output tokens per call by your daily call volume, then by 30. Enter your prompt above, set the output multiplier and calls per day, and the calculator shows daily, monthly and yearly costs.</p>
+                    </div>
+                    <div class="bg-card rounded-lg p-5 card-shadow transition-colors duration-300">
+                        <h3 class="font-semibold mb-2" data-i18n="faqQ5">Why are output tokens more expensive than input?</h3>
+                        <p class="text-gray-400 text-sm" data-i18n="faqA5">Output tokens are generated one at a time during inference, which is far more compute-intensive than processing input in parallel. Vendors therefore price output several times higher than input.</p>
+                    </div>
+                    <div class="bg-card rounded-lg p-5 card-shadow transition-colors duration-300">
+                        <h3 class="font-semibold mb-2" data-i18n="faqQ6">What is prompt caching and how does it lower cost?</h3>
+                        <p class="text-gray-400 text-sm" data-i18n="faqA6">Prompt caching stores a repeated prefix such as a system prompt, document or codebase so it is not re-processed on every call. Cache reads are typically priced at 10–25% of the normal input rate, which greatly reduces cost for repeated long context.</p>
+                    </div>
+                    <div class="bg-card rounded-lg p-5 card-shadow transition-colors duration-300">
+                        <h3 class="font-semibold mb-2" data-i18n="faqQ7">How does batch API pricing work?</h3>
+                        <p class="text-gray-400 text-sm" data-i18n="faqA7">Batch APIs process requests asynchronously within a time window, often 24 hours, at a discount that is commonly 50% off standard rates. They suit large offline jobs such as classification, translation or data enrichment.</p>
+                    </div>
+                    <div class="bg-card rounded-lg p-5 card-shadow transition-colors duration-300">
+                        <h3 class="font-semibold mb-2" data-i18n="faqQ8">Which model is cheapest for high-volume tasks?</h3>
+                        <p class="text-gray-400 text-sm" data-i18n="faqA8">Lightweight models such as GPT-6 Luna, Claude Haiku 5.5, Gemini 3.1 Flash-Lite, DeepSeek V4.1 Flash and GLM-5.3-Flash have the lowest per-token prices. Compare their rates in the table above and validate quality on your own samples.</p>
+                    </div>
+                    <div class="bg-card rounded-lg p-5 card-shadow transition-colors duration-300">
+                        <h3 class="font-semibold mb-2" data-i18n="faqQ9">How many tokens are in 1,000 English words?</h3>
+                        <p class="text-gray-400 text-sm" data-i18n="faqA9">For most modern tokenizers, 1,000 English words are roughly 1,300–1,500 tokens, or about 750 words per 1,000 tokens. Code, numbers and punctuation increase the ratio.</p>
+                    </div>
+                    <div class="bg-card rounded-lg p-5 card-shadow transition-colors duration-300">
+                        <h3 class="font-semibold mb-2" data-i18n="faqQ10">Do Chinese characters cost more tokens?</h3>
+                        <p class="text-gray-400 text-sm" data-i18n="faqA10">Depending on the tokenizer, each Chinese character usually consumes one to two tokens, so the same meaning often needs more tokens than in English. Chinese-first models such as GLM and DeepSeek are more efficient here.</p>
                     </div>
                 </div>
             </section>
@@ -507,19 +725,34 @@
         document.addEventListener('DOMContentLoaded', function() {
             initModelSelect();
             bindBaseEvents();
+            initSampleTextButton();
         });
 
-        // 初始化模型下拉框
+        // 初始化模型下拉框：按厂商分组（optgroup），保持 MODEL_PRICING 中的顺序
         function initModelSelect() {
             const modelSelect = document.getElementById('modelSelect');
+            const groups = new Map();
+
             MODEL_PRICING.forEach(model => {
-                const option = document.createElement('option');
-                option.value = model.id;
-                // name 已包含厂商名时不再重复拼接
-                option.textContent = model.name.includes(model.vendor)
-                    ? model.name
-                    : `${model.vendor} ${model.name}`;
-                modelSelect.appendChild(option);
+                if (!groups.has(model.vendor)) {
+                    groups.set(model.vendor, []);
+                }
+                groups.get(model.vendor).push(model);
+            });
+
+            groups.forEach((models, vendor) => {
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = vendor;
+                models.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model.id;
+                    // name 已包含厂商名时不再重复拼接
+                    option.textContent = model.name.includes(model.vendor)
+                        ? model.name
+                        : `${model.vendor} ${model.name}`;
+                    optgroup.appendChild(option);
+                });
+                modelSelect.appendChild(optgroup);
             });
 
             // 页面加载后自动渲染第一个模型的详情卡片
@@ -528,19 +761,36 @@
             }
         }
 
-        // 基础事件绑定（占位，阶段2完善逻辑）
+        // 基础事件绑定：滑块数值显示、场景高亮联动
         function bindBaseEvents() {
             const inputText = document.getElementById('inputText');
             const outputMultiplier = document.getElementById('outputMultiplier');
             const callsPerDay = document.getElementById('callsPerDay');
 
-            // 滑块数值显示同步
+            // 滑块数值显示同步；手动拖动时清除场景按钮高亮
             outputMultiplier.addEventListener('input', function() {
                 document.getElementById('multiplierValue').textContent = this.value + 'x';
+                updateActiveSceneButton(null);
             });
 
             callsPerDay.addEventListener('input', function() {
                 document.getElementById('callsValue').textContent = this.value;
+            });
+        }
+
+        // 示例文本：约 150 词的英文段落，用于一键体验 Token 统计与成本测算
+        const SAMPLE_TEXT = 'Large language models are now part of everyday software. Teams use them to summarize meetings, answer support tickets, generate code, and extract structured data from documents. Because every request is billed by tokens, a small prompt used a thousand times a day can add up quickly. Input tokens cover your system prompt, retrieved context, and the user message. Output tokens cover the model reply, which is usually the more expensive part. The best way to control spend is to measure first: estimate tokens for a typical request, multiply by your daily volume, then compare several models before committing. Prompt caching helps when the same long context repeats, while batch processing lowers cost for non-urgent jobs. Choosing a lightweight model for simple tasks often saves more than any optimization. Review your usage monthly and re-run this calculator whenever vendors change their pricing.';
+
+        // 示例文本按钮：填入示例并重算；内容已是示例时不重复叠加
+        function initSampleTextButton() {
+            const button = document.getElementById('sampleTextBtn');
+            const inputText = document.getElementById('inputText');
+            if (!button || !inputText) return;
+
+            button.addEventListener('click', function() {
+                if (inputText.value.trim() === SAMPLE_TEXT.trim()) return;
+                inputText.value = SAMPLE_TEXT;
+                recalculateAll();
             });
         }
 
@@ -975,6 +1225,12 @@
                 </div>`;
             section.insertBefore(wrapper, section.firstChild);
 
+            // 默认选中 Chat 场景
+            const defaultButton = wrapper.querySelector('[data-scene-index="0"]');
+            if (defaultButton) {
+                updateActiveSceneButton(defaultButton);
+            }
+
             wrapper.addEventListener('click', function(event) {
                 const button = event.target.closest('[data-scene-index]');
                 if (!button) return;
@@ -1040,7 +1296,7 @@
 
         const I18N = {
             en: {
-                pageTitle: 'LLM Token & API Cost Calculator | xyzstudio',
+                pageTitle: 'LLM Token & API Cost Calculator — Compare GPT, Claude, Gemini Pricing',
                 navTitle: 'LLM Token Cost Calculator',
                 heroTitle: 'Calculate API Cost Instantly',
                 heroSubtitle: 'Count tokens and estimate API costs across all major large language models',
@@ -1081,6 +1337,20 @@
                 pricingRule5: 'Scores are editorial estimates for comparison only and are pending benchmark verification.',
                 modelDetailsTitle: 'Model Details & Comparison',
                 modelCardPlaceholder: 'Select a model to view detailed information',
+                priceTableTitle: 'All-Model Price Comparison',
+                priceTableNote: 'Prices are per 1M tokens, standard tier; refer to official billing for final charges.',
+                thVendor: 'Vendor',
+                thModel: 'Model',
+                thInput: 'Input',
+                thOutput: 'Output',
+                thCache: 'Cache',
+                thContext: 'Context',
+                thTier: 'Tier',
+                catFlagship: 'Flagship',
+                catGeneral: 'General Purpose',
+                catCostEfficient: 'Cost Efficient',
+                catFastLight: 'Fast & Light',
+                trySample: 'Try sample text',
                 faqTitle: 'FAQ',
                 faqQ1: 'What is a token?',
                 faqA1: 'Tokens are the basic units that LLMs process text with. Roughly 1000 tokens ≈ 750 English words ≈ 500 Chinese characters.',
@@ -1088,6 +1358,20 @@
                 faqA2: 'Each model uses its own tokenization algorithm, resulting in slightly different token counts for the same text.',
                 faqQ3: 'How often is pricing updated?',
                 faqA3: 'Pricing data is reviewed and updated monthly, or immediately when vendors announce official pricing changes.',
+                faqQ4: 'How do I estimate my monthly API budget?',
+                faqA4: 'Multiply the average input and output tokens per call by your daily call volume, then by 30. Enter your prompt above, set the output multiplier and calls per day, and the calculator shows daily, monthly and yearly costs.',
+                faqQ5: 'Why are output tokens more expensive than input?',
+                faqA5: 'Output tokens are generated one at a time during inference, which is far more compute-intensive than processing input in parallel. Vendors therefore price output several times higher than input.',
+                faqQ6: 'What is prompt caching and how does it lower cost?',
+                faqA6: 'Prompt caching stores a repeated prefix such as a system prompt, document or codebase so it is not re-processed on every call. Cache reads are typically priced at 10–25% of the normal input rate, which greatly reduces cost for repeated long context.',
+                faqQ7: 'How does batch API pricing work?',
+                faqA7: 'Batch APIs process requests asynchronously within a time window, often 24 hours, at a discount that is commonly 50% off standard rates. They suit large offline jobs such as classification, translation or data enrichment.',
+                faqQ8: 'Which model is cheapest for high-volume tasks?',
+                faqA8: 'Lightweight models such as GPT-6 Luna, Claude Haiku 5.5, Gemini 3.1 Flash-Lite, DeepSeek V4.1 Flash and GLM-5.3-Flash have the lowest per-token prices. Compare their rates in the table above and validate quality on your own samples.',
+                faqQ9: 'How many tokens are in 1,000 English words?',
+                faqA9: 'For most modern tokenizers, 1,000 English words are roughly 1,300–1,500 tokens, or about 750 words per 1,000 tokens. Code, numbers and punctuation increase the ratio.',
+                faqQ10: 'Do Chinese characters cost more tokens?',
+                faqA10: 'Depending on the tokenizer, each Chinese character usually consumes one to two tokens, so the same meaning often needs more tokens than in English. Chinese-first models such as GLM and DeepSeek are more efficient here.',
                 footerText: '© 2026 xyzstudio.cc | Neutral third-party LLM API cost reference tool',
                 footerCopyright: '© 2026 XYZ Studio · All tools run locally in your browser.',
                 footerPrivacy: 'Privacy Policy',
@@ -1175,6 +1459,20 @@
                 pricingRule5: '能力评分为编辑性估算，仅用于横向比较，尚待基准测试验证。',
                 modelDetailsTitle: '模型详情与对比',
                 modelCardPlaceholder: '选择模型以查看详细信息',
+                priceTableTitle: '全模型价格对比',
+                priceTableNote: '价格按每百万 Token 计、标准档；最终费用请以官方账单为准。',
+                thVendor: '厂商',
+                thModel: '模型',
+                thInput: '输入',
+                thOutput: '输出',
+                thCache: '缓存',
+                thContext: '上下文',
+                thTier: '档位',
+                catFlagship: '旗舰',
+                catGeneral: '通用',
+                catCostEfficient: '高性价比',
+                catFastLight: '快速轻量',
+                trySample: '试试示例文本',
                 faqTitle: '常见问题',
                 faqQ1: '什么是 Token？',
                 faqA1: 'Token 是大模型处理文本的基本单位。大约 1000 Token ≈ 750 个英文单词 ≈ 500 个中文字符。',
@@ -1182,6 +1480,20 @@
                 faqA2: '每个模型使用各自的分词算法，因此同一段文本的 Token 数可能略有差异。',
                 faqQ3: '定价多久更新一次？',
                 faqA3: '定价数据每月审查和更新；当厂商公布官方调价时，我们会立即更新。',
+                faqQ4: '如何估算月度 API 预算？',
+                faqA4: '将每次调用的平均输入与输出 Token 数乘以每日调用量，再乘以 30。在上方输入文本、设置输出倍数与每日调用次数，计算器会给出每日、每月和每年成本。',
+                faqQ5: '为什么输出 Token 比输入贵？',
+                faqA5: '输出 Token 在推理时逐个生成，算力开销远高于可并行处理的输入，因此厂商通常把输出单价定为输入的数倍。',
+                faqQ6: '什么是提示缓存，如何降低成本？',
+                faqA6: '提示缓存会保存重复出现的前缀（如系统提示词、文档或代码库），后续调用无需重复处理。缓存命中的单价通常为普通输入价的 10%–25%，能显著降低重复长上下文的成本。',
+                faqQ7: '批量 API 定价是怎样的？',
+                faqA7: '批量 API 会在时间窗口内（常见为 24 小时）异步处理请求，并按折扣计价，通常为标准价的 50%。适合分类、翻译、数据补充等大规模离线任务。',
+                faqQ8: '高并发任务哪个模型最便宜？',
+                faqA8: 'GPT-6 Luna、Claude Haiku 5.5、Gemini 3.1 Flash-Lite、DeepSeek V4.1 Flash 与 GLM-5.3-Flash 等轻量模型单价最低。可对照上表比较单价，并用自有样本验证效果。',
+                faqQ9: '1000 个英文单词约多少 Token？',
+                faqA9: '对大多数现代分词器，1000 个英文单词约为 1300–1500 个 Token，即 1000 Token ≈ 750 词。代码、数字与标点会提高 Token 比例。',
+                faqQ10: '中文字符会消耗更多 Token 吗？',
+                faqA10: '视分词器而定，每个中文字符通常占用 1–2 个 Token，因此表达同样含义往往比英文消耗更多 Token。GLM、DeepSeek 等中文优化模型在这方面更高效。',
                 footerText: '© 2026 xyzstudio.cc | 中立的第三方大模型 API 成本参考工具',
                 footerCopyright: '© 2026 XYZ Studio · 所有工具均在浏览器本地运行。',
                 footerPrivacy: '隐私政策',
@@ -1258,6 +1570,10 @@
 
             document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
                 element.setAttribute('placeholder', t(element.dataset.i18nPlaceholder));
+            });
+
+            document.querySelectorAll('[data-i18n-aria-label]').forEach(element => {
+                element.setAttribute('aria-label', t(element.dataset.i18nAriaLabel));
             });
 
             const toggle = document.getElementById('langToggle');
@@ -1420,6 +1736,96 @@
             "price": "0",
             "priceCurrency": "USD"
         }
+    }
+    </script>
+
+    <!-- 结构化数据：FAQPage（与页面可见英文问答一致） -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "What is a token?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Tokens are the basic units that LLMs process text with. Roughly 1000 tokens ≈ 750 English words ≈ 500 Chinese characters."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Why do different models have different token counts?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Each model uses its own tokenization algorithm, resulting in slightly different token counts for the same text."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "How often is pricing updated?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Pricing data is reviewed and updated monthly, or immediately when vendors announce official pricing changes."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "How do I estimate my monthly API budget?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Multiply the average input and output tokens per call by your daily call volume, then by 30. Enter your prompt above, set the output multiplier and calls per day, and the calculator shows daily, monthly and yearly costs."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Why are output tokens more expensive than input?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Output tokens are generated one at a time during inference, which is far more compute-intensive than processing input in parallel. Vendors therefore price output several times higher than input."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "What is prompt caching and how does it lower cost?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Prompt caching stores a repeated prefix such as a system prompt, document or codebase so it is not re-processed on every call. Cache reads are typically priced at 10–25% of the normal input rate, which greatly reduces cost for repeated long context."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "How does batch API pricing work?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Batch APIs process requests asynchronously within a time window, often 24 hours, at a discount that is commonly 50% off standard rates. They suit large offline jobs such as classification, translation or data enrichment."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Which model is cheapest for high-volume tasks?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Lightweight models such as GPT-6 Luna, Claude Haiku 5.5, Gemini 3.1 Flash-Lite, DeepSeek V4.1 Flash and GLM-5.3-Flash have the lowest per-token prices. Compare their rates in the table above and validate quality on your own samples."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "How many tokens are in 1,000 English words?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "For most modern tokenizers, 1,000 English words are roughly 1,300–1,500 tokens, or about 750 words per 1,000 tokens. Code, numbers and punctuation increase the ratio."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Do Chinese characters cost more tokens?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Depending on the tokenizer, each Chinese character usually consumes one to two tokens, so the same meaning often needs more tokens than in English. Chinese-first models such as GLM and DeepSeek are more efficient here."
+                }
+            }
+        ]
     }
     </script>
 </body>
