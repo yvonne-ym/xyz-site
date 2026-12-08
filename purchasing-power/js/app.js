@@ -697,9 +697,11 @@
         });
     }
 
-    // 中国城专项警示：仅目的城 visa.grayArea=true 时渲染。
-    function chinaAlertHtml(city) {
-        if (!city || !city.visa || city.visa.grayArea !== true) return '';
+    // 中国城专项警示：仅跨境入境中国场景显示；来源城未选按入境处理，来源城为 CNY 视为国内迁居。
+    function chinaAlertHtml(city, sourceCity) {
+        const showChinaAlert = !!(city && city.visa && city.visa.grayArea) &&
+            (!sourceCity || sourceCity.currency !== 'CNY');
+        if (!showChinaAlert) return '';
         const items = ['chinaAlertVisa', 'chinaAlertTax', 'chinaAlertNetwork', 'chinaAlertOfficial'];
         return '<div id="chinaAlert" class="mt-6 rounded-xl border p-4" style="border-color: rgba(245, 158, 11, 0.35); background-color: rgba(245, 158, 11, 0.08);">' +
             '<h3 class="text-sm font-semibold" style="color: var(--text-1);" data-i18n="chinaAlertTitle">' +
@@ -1078,7 +1080,7 @@
             '<section class="grid gap-6 md:grid-cols-2">' +
             cityCards +
             '</section>' +
-            chinaAlertHtml(targetCity) +
+            chinaAlertHtml(targetCity, sourceCity) +
             '<section id="rankSection" class="mt-8">' + rankingSectionHtml(viewState) + '</section>' +
             '<div class="mt-6 flex flex-wrap items-center gap-3">' +
             '<button type="button" id="shareLinkBtn" class="nomad-chip rank-tab" style="cursor: pointer;" aria-label="' + escapeHtml(t('copyLink') || 'Copy link') + '" data-i18n="shareLink">' + escapeHtml(t('shareLink') || 'Copy share link') + '</button>' +
