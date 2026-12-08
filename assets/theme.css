@@ -190,6 +190,33 @@ textarea {
     cursor: not-allowed;
 }
 
+/* ---------- 组件：下拉控件 ---------- */
+
+/* 统一下拉外观：去除原生外观，显式声明底色/文字/字体，并用内联 SVG 自绘箭头。 */
+select.xyz-input,
+.xyz-input select {
+    -webkit-appearance: none;
+    appearance: none;
+    background-color: #111c2e;
+    color: #f1f5f9;
+    border: 1px solid rgb(51 65 85 / 0.6);
+    border-radius: 0.5rem;
+    padding: 0.625rem 2.5rem 0.625rem 0.875rem;
+    font: inherit;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+    background-clip: padding-box;
+}
+
+/* 展开后的 option 保持暗色可读，避免系统白底覆盖。 */
+select.xyz-input option,
+.xyz-input select option {
+    background-color: #111c2e;
+    color: #f1f5f9;
+}
+
 /* ---------- 组件：统计块 ---------- */
 
 .xyz-stat {
