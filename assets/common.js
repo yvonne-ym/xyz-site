@@ -131,6 +131,16 @@
             url: './token-calculator/index.html',
             accent: '#3b82f6',
             icon: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>'
+        },
+        {
+            id: 'purchasing-power',
+            nameEn: 'City Cost & Purchasing Power Calculator',
+            nameZh: '城市生活成本与购买力对比',
+            descriptionEn: 'Compare living costs, equivalent salary and monthly surplus between two cities — for relocation, expat assignments and remote work.',
+            descriptionZh: '对比双城生活成本、等值收入与月结余，适用于迁居、外派与远程工作。',
+            url: './purchasing-power/index.html',
+            accent: '#f59e0b',
+            icon: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 21h14M6 7h12M6 7l-3 6a3 3 0 006 0L6 7zM18 7l3 6a3 3 0 01-6 0l3-6z"/></svg>'
         }
     ];
 

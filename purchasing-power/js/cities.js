@@ -1,5 +1,5 @@
 /**
- * nomad-purchasing-power/js/cities.js
+ * purchasing-power/js/cities.js
  * 24 城数据层：2026-12 快照，v1 估算值；S2-2 再交叉核对。
  *
  * 字段口径：

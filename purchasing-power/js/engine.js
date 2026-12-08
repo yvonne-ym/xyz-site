@@ -1,5 +1,5 @@
 /**
- * nomad-purchasing-power/js/engine.js
+ * purchasing-power/js/engine.js
  *
  * 纯函数计算引擎：生活包、PPP/FX 双口径与结余。
  * - 不操作 DOM，不读写表单。
@@ -95,6 +95,107 @@
             }
         });
         return map;
+    }
+
+    // 准实时汇率端点预留：默认关闭，本步不发起任何外部网络请求。
+    // 未来启用时填写 endpoint（支持 {src}/{tgt} 占位）并把 enabled 置为 true。
+    const FX_REMOTE = {
+        enabled: false,
+        endpoint: '', // 示例：'https://api.example.com/fx?from={src}&to={tgt}'
+        timeoutMs: 4000
+    };
+
+    // 目标币种的快照月份：取该币种城市中最新的 updatedAt。
+    function snapshotForCurrency(cities, currency) {
+        let latest = null;
+        cities.forEach(function (city) {
+            if (!city || city.currency !== currency) return;
+            if (typeof city.updatedAt === 'string' && city.updatedAt) {
+                if (!latest || city.updatedAt > latest) latest = city.updatedAt;
+            }
+        });
+        return latest;
+    }
+
+    /**
+     * 汇率获取抽象（默认静态路径，不发起外部请求）。
+     * 用城市静态 fxToUsd 计算 1 srcCur 可兑换的 tgtCur；任一币种缺失时 rate=null。
+     * 失败/离线/file:// 由调用方回退静态口径，不抛异常、不产生 NaN/Infinity。
+     * @param {string} srcCur 源币种
+     * @param {string} tgtCur 目标币种
+     * @param {string} [snapshotHint] 快照月份提示，缺省取目标币种城市最新 updatedAt
+     * @returns {{srcCur: string|null, tgtCur: string|null, rate: number|null, source: string, snapshot: string|null}}
+     */
+    function getFxRate(srcCur, tgtCur, snapshotHint) {
+        const cities = Array.isArray(window.NOMAD_CITIES) ? window.NOMAD_CITIES : [];
+        const map = buildCurrencyMap(cities);
+        const srcRate = map[srcCur];
+        const tgtRate = map[tgtCur];
+        const valid = typeof srcCur === 'string' && typeof tgtCur === 'string' &&
+            Number.isFinite(srcRate) && srcRate > 0 &&
+            Number.isFinite(tgtRate) && tgtRate > 0;
+        const rate = valid ? srcRate / tgtRate : null;
+        return {
+            srcCur: srcCur || null,
+            tgtCur: tgtCur || null,
+            rate: Number.isFinite(rate) && rate > 0 ? rate : null,
+            source: 'static',
+            snapshot: snapshotHint || snapshotForCurrency(cities, tgtCur) || null
+        };
+    }
+
+    // 准实时汇率接口预留：仅在 FX_REMOTE.enabled 时走 fetch。
+    // 关闭、离线、file://、超时、非 2xx 或非法数值一律回退静态汇率，不抛异常。
+    function getFxRateAsync(srcCur, tgtCur, snapshotHint) {
+        const fallback = getFxRate(srcCur, tgtCur, snapshotHint);
+        const canFetch = FX_REMOTE.enabled && FX_REMOTE.endpoint &&
+            typeof fetch === 'function' &&
+            typeof window !== 'undefined' &&
+            !(window.location && window.location.protocol === 'file:');
+        if (!canFetch) return Promise.resolve(fallback);
+
+        const url = FX_REMOTE.endpoint
+            .replace('{src}', encodeURIComponent(srcCur || ''))
+            .replace('{tgt}', encodeURIComponent(tgtCur || ''));
+        const controller = typeof AbortController === 'function' ? new AbortController() : null;
+        const timer = controller
+            ? setTimeout(function () { controller.abort(); }, FX_REMOTE.timeoutMs)
+            : null;
+
+        function clearTimer() {
+            if (timer) clearTimeout(timer);
+        }
+
+        return fetch(url, {
+            signal: controller ? controller.signal : undefined,
+            cache: 'no-store'
+        })
+            .then(function (response) {
+                if (!response || !response.ok) {
+                    throw new Error('fx_http_' + (response ? response.status : 'na'));
+                }
+                return response.json();
+            })
+            .then(function (payload) {
+                const rate = toFiniteNumber(payload && (payload.rate || payload.fx));
+                if (rate === null || rate <= 0) throw new Error('fx_invalid_rate');
+                return {
+                    srcCur: srcCur || null,
+                    tgtCur: tgtCur || null,
+                    rate: rate,
+                    source: 'remote',
+                    snapshot: (payload && payload.snapshot) || fallback.snapshot || null
+                };
+            })
+            .catch(function (error) {
+                console.warn('[NOMAD_ENGINE] fx remote failed, fallback to static: ' +
+                    (error && error.message ? error.message : error));
+                return fallback;
+            })
+            .then(function (result) {
+                clearTimer();
+                return result;
+            });
     }
 
     /**
@@ -217,25 +318,15 @@
             return value === null ? null : value * targetFx;
         }
 
-        // 参考汇率结构：1 srcCur = rate tgtCur，静态口径，供后续替换准实时接口。
+        // 参考汇率结构：1 srcCur = rate tgtCur，经静态适配器生成，供后续替换准实时接口。
         const fxSrcCur = sourceCity ? sourceCity.currency : currency;
-        const fxSrcRate = currencyMap[fxSrcCur];
-        const fxRate = (Number.isFinite(fxSrcRate) && fxSrcRate > 0 &&
-            Number.isFinite(targetFx) && targetFx > 0)
-            ? fxSrcRate / targetFx
-            : null;
+        const fx = getFxRate(fxSrcCur, targetCity.currency, targetCity.updatedAt);
 
         return {
             valid: true,
             hasSource: hasSource,
             incomeUsd: incomeUsd,
-            fx: {
-                srcCur: fxSrcCur || null,
-                tgtCur: targetCity.currency || null,
-                rate: fxRate,
-                source: 'static',
-                snapshot: targetCity.updatedAt || null
-            },
+            fx: fx,
             source: sourceCity ? {
                 id: sourceCity.id,
                 currency: sourceCity.currency,
@@ -399,6 +490,8 @@
 
     window.NOMAD_ENGINE = {
         getBudget: getBudget,
+        getFxRate: getFxRate,
+        getFxRateAsync: getFxRateAsync,
         compare: compare,
         rankByIncome: rankByIncome,
         affordableByBudget: affordableByBudget
@@ -622,6 +715,19 @@
         const invalidCurrencyOk = invalidCurrency.valid === false &&
             invalidCurrency.error === 'invalid_currency';
 
+        // 汇率适配器：默认静态、缺币种返回 null 且不抛异常。
+        const adapterFx = getFxRate(from.currency, to.currency, to.updatedAt);
+        const adapterMissingSrc = getFxRate('XXX', to.currency);
+        const adapterMissingTgt = getFxRate('USD', 'XXX');
+        const fxAdapterOk = adapterFx.source === 'static' &&
+            adapterFx.snapshot === to.updatedAt &&
+            Number.isFinite(adapterFx.rate) &&
+            Math.abs(adapterFx.rate - result.fx.rate) < 1e-12 &&
+            adapterMissingSrc.rate === null &&
+            adapterMissingTgt.rate === null &&
+            adapterMissingSrc.source === 'static' &&
+            adapterMissingTgt.source === 'static';
+
         function noInvalidNumbers(value) {
             if (value === null || typeof value === 'string' || typeof value === 'boolean') return true;
             if (typeof value === 'number') return Number.isFinite(value);
@@ -659,9 +765,9 @@
 
         if (deviations.length === 0 && repeatable && directionOk && ratioFinite &&
             deficitOk && zeroSavingsOk && noSourceOk && thbOk &&
-            fxOk && noSourceFxOk && invalidCurrencyOk && numbersOk &&
+            fxOk && noSourceFxOk && fxAdapterOk && invalidCurrencyOk && numbersOk &&
             rankOk && rankInvalidOk && affordOk && affordZeroOk && listsNumbersOk) {
-            console.log('[NOMAD_ENGINE] self-check passed: budgets/formulas within 1%, repeatable, ratio direction, savings buffer/runway, currency map, fx structure, ranking and budget affordability verified.');
+            console.log('[NOMAD_ENGINE] self-check passed: budgets/formulas within 1%, repeatable, ratio direction, savings buffer/runway, currency map, fx structure/adapter, ranking and budget affordability verified.');
         } else {
             console.warn('[NOMAD_ENGINE] self-check failed', {
                 deviations: deviations,
@@ -674,6 +780,7 @@
                 thbOk: thbOk,
                 fxOk: fxOk,
                 noSourceFxOk: noSourceFxOk,
+                fxAdapterOk: fxAdapterOk,
                 invalidCurrencyOk: invalidCurrencyOk,
                 numbersOk: numbersOk,
                 rankOk: rankOk,
@@ -684,5 +791,17 @@
                 reverseRatio: reverse.valid ? reverse.purchasingPowerRatio : null
             });
         }
+
+        // 异步适配器默认关闭外部请求，必须回退静态口径。
+        getFxRateAsync(from.currency, to.currency, to.updatedAt).then(function (value) {
+            const asyncFallbackOk = value && value.source === 'static' &&
+                Number.isFinite(value.rate) &&
+                Math.abs(value.rate - result.fx.rate) < 1e-12;
+            if (!asyncFallbackOk) {
+                console.warn('[NOMAD_ENGINE] fx adapter async fallback check failed', value);
+            }
+        }).catch(function (error) {
+            console.warn('[NOMAD_ENGINE] fx adapter async fallback threw unexpectedly', error);
+        });
     })();
 })();

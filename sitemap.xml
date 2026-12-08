@@ -13,6 +13,12 @@
         <priority>0.8</priority>
     </url>
     <url>
+        <loc>https://xyzstudio.cc/purchasing-power/index.html</loc>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
         <loc>https://xyzstudio.cc/privacy.html</loc>
         <lastmod>2026-12-06</lastmod>
         <changefreq>yearly</changefreq>

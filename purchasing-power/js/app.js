@@ -1,5 +1,5 @@
 /**
- * nomad-purchasing-power/js/app.js
+ * purchasing-power/js/app.js
  *
  * 表单状态采集、流程分流、输入校验，以及 NOMAD_ENGINE 结果的展示。
  * 所有结果数值来自 window.NOMAD_ENGINE.compare / getBudget；本文件只负责格式化与 DOM。
@@ -334,7 +334,7 @@
     function buildFaqSchema() {
         const script = document.getElementById('faqSchema');
         if (!script) return;
-        const base = 'https://xyzstudio.cc/nomad-purchasing-power/index.html';
+        const base = 'https://xyzstudio.cc/purchasing-power/index.html';
         const mainEntity = [];
         for (let index = 1; index <= 6; index += 1) {
             const question = t('faqQ' + index);

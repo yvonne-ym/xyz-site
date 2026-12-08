@@ -154,7 +154,7 @@
 
         <!-- 工具网格：由 XYZ.TOOLS 动态渲染 -->
         <section class="mx-auto w-full max-w-5xl px-4 pb-20 sm:px-6">
-            <div id="toolGrid" class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"></div>
+            <div id="toolGrid" class="grid grid-cols-1 gap-6 sm:grid-cols-2"></div>
         </section>
     </main>
 
@@ -208,7 +208,7 @@
                     var description = (useZh && tool.descriptionZh) ? tool.descriptionZh : tool.descriptionEn;
 
                     var card = document.createElement('a');
-                    card.className = 'xyz-card tool-card flex h-full flex-col';
+                    card.className = 'xyz-card tool-card flex h-full w-full flex-col';
                     card.href = tool.url;
                     card.style.setProperty('--tool-accent', tool.accent);
 
@@ -218,7 +218,7 @@
                         '</span>' +
                         '<h3 class="mb-0 text-xl font-semibold" style="color: var(--text-1);">' + name + '</h3>' +
                         '<p class="mt-2 flex-1 text-sm" style="color: var(--text-2);">' + description + '</p>' +
-                        '<span class="tool-cta mt-5 inline-flex items-center gap-1 text-sm font-medium">' +
+                        '<span class="tool-cta mt-auto inline-flex items-center gap-1 pt-5 text-sm font-medium">' +
                             '<span data-i18n="toolCta">Open tool</span>' +
                             '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>' +
                         '</span>';
