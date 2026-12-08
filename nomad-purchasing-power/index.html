@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>City Cost &amp; Purchasing Power Calculator | XYZ Studio</title>
+    <meta name="description" content="Compare city living costs, purchasing power and income for relocation, expat assignments, remote work and settling down. Browser-based bilingual estimates.">
+    <meta name="keywords" content="cost of living, salary equivalent, cost comparison, expat living cost, purchasing power, city cost comparison, relocation budget, remote work">
+    <link rel="canonical" href="https://xyzstudio.cc/nomad-purchasing-power/index.html">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="xyzstudio">
+    <meta property="og:title" content="City Cost &amp; Purchasing Power Calculator | XYZ Studio">
+    <meta property="og:description" content="Compare city living costs, purchasing power and income for relocation, expat assignments, remote work and settling down. Browser-based bilingual estimates.">
+    <meta property="og:url" content="https://xyzstudio.cc/nomad-purchasing-power/index.html">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="City Cost &amp; Purchasing Power Calculator | XYZ Studio">
+    <meta name="twitter:description" content="Compare city living costs, purchasing power and income for relocation, expat assignments, remote work and settling down. Browser-based bilingual estimates.">
+
+    <!-- FAQPage Schema 由 app.js 按当前语言重建 -->
+    <script type="application/ld+json" id="faqSchema"></script>
+
+    <meta name="theme-color" content="#0f172a">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../assets/theme.css">
+
+    <style>
+        /* 工具 Skin：只覆盖主/辅强调色，不改 Shell 中性色板 */
+        :root {
+            --accent: #f59e0b;
+            --accent-2: #14b8a6;
+        }
+
+        .site-header {
+            background-color: rgba(15, 23, 42, 0.8);
+            border-color: var(--border);
+        }
+
+        .brand-link {
+            color: var(--text-2);
+            transition: color 0.2s ease;
+        }
+
+        .brand-link:hover {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .hero-highlight {
+            color: var(--accent);
+        }
+
+        #langToggle [data-lang] {
+            background-color: transparent;
+            color: var(--text-2);
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        #langToggle [data-lang][aria-pressed="true"] {
+            background-color: rgba(148, 163, 184, 0.16);
+            color: var(--text-1);
+        }
+
+        .tile-amber {
+            color: var(--accent);
+            background-color: rgba(245, 158, 11, 0.1);
+            border-color: rgba(245, 158, 11, 0.25);
+        }
+
+        .tile-teal {
+            color: var(--accent-2);
+            background-color: rgba(20, 184, 166, 0.1);
+            border-color: rgba(20, 184, 166, 0.25);
+        }
+
+        .nomad-cta {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #0f172a;
+        }
+
+        .nomad-cta:hover {
+            background-color: #d97706;
+            border-color: #d97706;
+            color: #0f172a;
+        }
+
+        .nomad-cta:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* 结果区元信息统一层级：快照、汇率、来源、释义共用 */
+        .nomad-meta {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #94a3b8;
+        }
+
+        .nomad-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            border: 1px solid #374151;
+            border-radius: 9999px;
+            background-color: #111c2e;
+            padding: 0.25rem 0.625rem;
+            font-size: 13px;
+            line-height: 1.4;
+            color: #94a3b8;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .rank-tab {
+            cursor: pointer;
+            background-color: transparent;
+            border-color: var(--border);
+            font-family: inherit;
+        }
+
+        .rank-tab[aria-pressed="true"] {
+            background-color: rgba(148, 163, 184, 0.14);
+            border-color: rgba(148, 163, 184, 0.35);
+            color: var(--text-1);
+        }
+
+        /* 隐藏 number 输入框原生上下 spinner，避免误触改值 */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+    </style>
+</head>
+<body class="flex min-h-screen flex-col">
+
+    <!-- ========== 顶部导航 ========== -->
+    <header class="site-header sticky top-0 z-50 border-b backdrop-blur-sm">
+        <div class="mx-auto flex w-full max-w-4xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
+            <a href="../index.html" aria-label="Back to home" class="brand-link inline-flex shrink-0 items-center gap-1 text-sm font-medium">
+                <span aria-hidden="true">←</span>
+                <span>xyzstudio</span>
+            </a>
+            <!-- 静态占位：S1-2 接入 XYZ.initI18n -->
+            <div id="langToggle" class="inline-flex items-center gap-0.5 rounded-full p-0.5" style="border: 1px solid var(--border); background-color: var(--color-input);" role="group" aria-label="Language switch">
+                <button type="button" data-lang="en" aria-pressed="true" class="rounded-full px-2.5 py-1 text-xs font-medium sm:px-3 sm:text-sm">EN</button>
+                <button type="button" data-lang="zh" aria-pressed="false" class="rounded-full px-2.5 py-1 text-xs font-medium sm:px-3 sm:text-sm">中文</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========== 主体内容 ========== -->
+    <main class="flex-1">
+        <section class="mx-auto w-full max-w-4xl px-4 pb-10 pt-16 text-center sm:px-6 md:pb-14 md:pt-24">
+            <h1 class="mb-4 text-3xl font-bold sm:text-4xl md:text-5xl" data-i18n="toolName">
+                City Cost &amp; Purchasing Power Calculator
+            </h1>
+            <p class="mb-3 text-lg font-medium md:text-xl" style="color: var(--text-2);" data-i18n="heroTagline">
+                Compare the cost of living and see how far your income goes in another city — for relocation, assignments, settling down, family moves or remote work.
+            </p>
+            <p class="mx-auto max-w-2xl text-base md:text-lg" style="color: var(--text-2);" data-i18n="heroDesc">
+                Compare two cities, estimate your local budget, monthly surplus and savings rate, with purchasing-power and FX views side by side. All calculations run in your browser.
+            </p>
+        </section>
+
+        <section class="mx-auto w-full max-w-4xl px-4 pb-20 sm:px-6">
+            <form id="compareForm" novalidate>
+                <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <!-- 当前情况 -->
+                    <div class="xyz-card">
+                        <h2 id="fromHeading" class="mb-4 text-lg font-semibold" style="color: var(--text-1);" data-i18n="yourSituation">Your situation</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label for="fromCity" class="mb-2 block text-sm font-medium" style="color: var(--text-2);" data-i18n="currentCityOptional">Current city (optional)</label>
+                                <select id="fromCity" class="xyz-input w-full" aria-describedby="cityError"></select>
+                            </div>
+                            <div>
+                                <label for="income" class="mb-2 block text-sm font-medium" style="color: var(--text-2);" data-i18n="monthlyIncome">Monthly net income</label>
+                                <input id="income" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" class="xyz-input w-full" aria-describedby="incomeError">
+                                <p id="incomeError" class="mt-2 text-sm" style="color: #f87171;" data-i18n="errIncome" role="alert" hidden>Enter a valid positive monthly income.</p>
+                            </div>
+                            <div>
+                                <label for="currency" class="mb-2 block text-sm font-medium" style="color: var(--text-2);" data-i18n="currency">Currency</label>
+                                <select id="currency" class="xyz-input w-full">
+                                    <option value="USD">USD</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="savings" class="mb-2 block text-sm font-medium" style="color: var(--text-2);" data-i18n="savings">Existing savings (optional)</label>
+                                <input id="savings" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" class="xyz-input w-full">
+                                <p class="mt-2 text-xs" style="color: var(--text-3);" data-i18n="savingsHint">Same currency as income; leave blank to use 0.</p>
+                            </div>
+                            <div>
+                                <label for="household" class="mb-2 block text-sm font-medium" style="color: var(--text-2);" data-i18n="household">Household</label>
+                                <select id="household" class="xyz-input w-full">
+                                    <option value="single" selected data-i18n="single">Single</option>
+                                    <option value="couple" data-i18n="couple">Couple</option>
+                                    <option value="family" data-i18n="family">Family</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 目的地 -->
+                    <div class="xyz-card">
+                        <h2 id="toHeading" class="mb-4 text-lg font-semibold" style="color: var(--text-1);" data-i18n="destination">Destination</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <select id="toCity" class="xyz-input w-full" aria-labelledby="toHeading" aria-describedby="cityError"></select>
+                            </div>
+                            <div>
+                                <label for="tier" class="mb-2 block text-sm font-medium" style="color: var(--text-2);" data-i18n="lifestyle">Lifestyle</label>
+                                <select id="tier" class="xyz-input w-full">
+                                    <option value="budget" data-i18n="tierBudget">Budget</option>
+                                    <option value="balanced" selected data-i18n="tierBalanced">Balanced</option>
+                                    <option value="comfort" data-i18n="tierComfort">Comfort</option>
+                                    <option value="luxury" data-i18n="tierLuxury">Luxury</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="housing" class="mb-2 block text-sm font-medium" style="color: var(--text-2);" data-i18n="housing">Housing</label>
+                                <select id="housing" class="xyz-input w-full">
+                                    <option value="local" selected data-i18n="housingLocal">Local rental</option>
+                                    <option value="expat" data-i18n="housingExpat">Expat serviced</option>
+                                </select>
+                                <p id="housingLocalHint" class="mt-2 text-xs" style="color: var(--text-3);" data-i18n="housingLocalDesc">An apartment or shared flat typically rented by locals, at everyday prices.</p>
+                                <p id="housingExpatHint" class="mt-2 text-xs" style="color: var(--text-3);" data-i18n="housingExpatDesc" hidden>Furnished serviced apartments or expat-oriented compounds with English service and better locations; rent is higher.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p id="cityError" class="mt-4 text-sm" style="color: #f87171;" data-i18n="errSameCity" role="alert" hidden>Please choose two different cities.</p>
+
+                <div class="mt-6 flex justify-center sm:justify-start">
+                    <button type="submit" id="compareBtn" class="xyz-btn nomad-cta w-full sm:w-auto" data-i18n="compare">Compare</button>
+                </div>
+            </form>
+
+            <div id="resultArea" class="xyz-panel mt-6" aria-live="polite">
+                <p class="text-sm" style="color: var(--text-2);" data-i18n="resultPlaceholder">Results will appear here after calculation.</p>
+            </div>
+        </section>
+
+        <!-- ========== 方法论 / 来源 / 时效 / 免责 ========== -->
+        <section id="nomad-methodology" class="mx-auto w-full max-w-4xl scroll-mt-24 px-4 pb-16 sm:px-6">
+            <div class="rounded-2xl border" style="border-color: var(--border); background-color: var(--color-card);">
+                <button type="button" id="methodologyToggle" aria-expanded="false" aria-controls="methodologyBody" class="flex w-full items-center justify-between gap-3 px-5 py-4 text-left">
+                    <span class="text-lg font-semibold" style="color: var(--text-1);" data-i18n="methodTitle">Methodology &amp; sources</span>
+                    <span id="methodologyToggleLabel" class="nomad-meta" data-i18n="expandPanel">Expand</span>
+                </button>
+                <div id="methodologyBody" class="space-y-5 px-5 pb-5" hidden>
+                    <div>
+                        <h3 class="text-sm font-semibold" style="color: var(--text-1);" data-i18n="methodCalc">Calculation basis</h3>
+                        <p class="nomad-meta mt-1 leading-relaxed" data-i18n="methodCalcBody">Monthly basket: rent, coworking, food, transport, utilities + internet, leisure, medical insurance and visa amortization. Household factors scale rent and food. Results show both PPP-equivalent and FX-converted views. Insurance means commercial medical/travel insurance, excluding local social security. Destination rent can be overridden manually.</p>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold" style="color: var(--text-1);" data-i18n="methodSources">Data sources</h3>
+                        <p class="nomad-meta mt-1 leading-relaxed" data-i18n="methodSourcesBody">City-level sources are listed in each city card under the collapsible "Data sources" section. This panel does not repeat the full list and does not invent unregistered sources.</p>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold" style="color: var(--text-1);" data-i18n="methodFreshness">Data freshness</h3>
+                        <p class="nomad-meta mt-1 leading-relaxed" data-i18n="methodFreshnessBody">Costs are refreshed quarterly and labelled with the current snapshot month. FX rates are a static reference snapshot; near-real-time rates may be added later.</p>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold" style="color: var(--text-1);" data-i18n="disclaimer">Disclaimer</h3>
+                        <p class="nomad-meta mt-1 leading-relaxed" data-i18n="disclaimerBody">Results are estimates for reference only and do not constitute visa, tax, legal or investment advice. Actual prices, policies, banking and visa conditions are subject to official and real-time quotes.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== FAQ ========== -->
+        <section id="faq" class="mx-auto w-full max-w-4xl px-4 pb-16 sm:px-6">
+            <h2 class="text-xl font-semibold" style="color: var(--text-1);" data-i18n="faqTitle">Frequently asked questions</h2>
+            <div class="mt-4 space-y-2">
+                <details id="faq-1" class="xyz-card">
+                    <summary class="cursor-pointer text-sm font-medium" style="color: var(--text-1);" data-i18n="faqQ1">What does this tool compare?</summary>
+                    <p class="nomad-meta mt-2 leading-relaxed" data-i18n="faqA1">It compares living costs and purchasing power between two cities, showing equivalent income, monthly surplus, savings rate and a detailed budget breakdown.</p>
+                </details>
+                <details id="faq-2" class="xyz-card">
+                    <summary class="cursor-pointer text-sm font-medium" style="color: var(--text-1);" data-i18n="faqQ2">What is the difference between PPP-equivalent income and FX conversion?</summary>
+                    <p class="nomad-meta mt-2 leading-relaxed" data-i18n="faqA2">FX conversion only converts currency. PPP-equivalent income estimates the income needed to keep the same standard of living in the destination; viewing both shows how local price levels affect your income.</p>
+                </details>
+                <details id="faq-3" class="xyz-card">
+                    <summary class="cursor-pointer text-sm font-medium" style="color: var(--text-1);" data-i18n="faqQ3">What is included in the monthly budget?</summary>
+                    <p class="nomad-meta mt-2 leading-relaxed" data-i18n="faqA3">Rent, coworking, food, transport, utilities + internet, leisure, commercial medical/travel insurance and visa amortization. Household size adjusts rent and food. Mortgages, investments and major medical costs are excluded.</p>
+                </details>
+                <details id="faq-4" class="xyz-card">
+                    <summary class="cursor-pointer text-sm font-medium" style="color: var(--text-1);" data-i18n="faqQ4">Does it include social security or income tax?</summary>
+                    <p class="nomad-meta mt-2 leading-relaxed" data-i18n="faqA4">No. Insurance means commercial medical/travel insurance and excludes local social security, housing fund contributions and personal income tax. Figures are estimated on a pre-deduction local basis.</p>
+                </details>
+                <details id="faq-5" class="xyz-card">
+                    <summary class="cursor-pointer text-sm font-medium" style="color: var(--text-1);" data-i18n="faqQ5">How recent is the data?</summary>
+                    <p class="nomad-meta mt-2 leading-relaxed" data-i18n="faqA5">Cost baskets are refreshed quarterly and labelled with a snapshot month. FX rates are a static reference snapshot; near-real-time rates may be added later.</p>
+                </details>
+                <details id="faq-6" class="xyz-card">
+                    <summary class="cursor-pointer text-sm font-medium" style="color: var(--text-1);" data-i18n="faqQ6">Is this visa, tax or legal advice?</summary>
+                    <p class="nomad-meta mt-2 leading-relaxed" data-i18n="faqA6">No. Results are budget estimates only. Before relocating, rely on official policies and professional advice.</p>
+                </details>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========== 页脚 ========== -->
+    <footer class="mt-auto border-t" style="border-color: var(--border);">
+        <div class="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
+            <div class="flex flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
+                <p class="text-sm" style="color: var(--text-3);" data-i18n="copyright">© 2026 XYZ Studio · All tools run locally in your browser.</p>
+                <nav class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2" aria-label="Footer">
+                    <a class="xyz-footer-link" href="#nomad-methodology" data-i18n="methodTitle">Methodology &amp; sources</a>
+                    <a class="xyz-footer-link" href="../privacy.html" data-i18n="legalPrivacy">Privacy Policy</a>
+                    <a class="xyz-footer-link" href="../disclaimer.html" data-i18n="legalDisclaimer">Disclaimer</a>
+                    <a class="xyz-footer-link" href="../contact.html" data-i18n="legalContact">Contact</a>
+                </nav>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../assets/common.js"></script>
+    <script src="js/cities.js"></script>
+    <script src="js/engine.js"></script>
+    <script>
+        // 词典同时暴露给 app.js，用于带占位符的动态文案（如数据时效）。
+        window.NOMAD_DICT = {
+            en: {
+                    pageTitle: 'City Cost & Purchasing Power Calculator | XYZ Studio',
+                    metaDescription: 'Compare city living costs, purchasing power and income for relocation, expat assignments, remote work and settling down. Browser-based bilingual estimates.',
+                    metaKeywords: 'cost of living, salary equivalent, cost comparison, expat living cost, purchasing power, city cost comparison, relocation budget, remote work',
+                    toolName: 'City Cost & Purchasing Power Calculator',
+                    heroTagline: 'Compare the cost of living and see how far your income goes in another city — for relocation, assignments, settling down, family moves or remote work.',
+                    heroDesc: 'Compare two cities, estimate your local budget, monthly surplus and savings rate, with purchasing-power and FX views side by side. All calculations run in your browser.',
+                    card1Title: 'Compare two cities',
+                    card1Desc: 'From / To city picker with local cost baskets.',
+                    card2Title: 'Estimate savings & purchasing power',
+                    card2Desc: 'Remaining savings, savings rate and purchasing-power ratio.',
+                    copyright: '© 2026 XYZ Studio · All tools run locally in your browser.',
+                    legalPrivacy: 'Privacy Policy',
+                    legalDisclaimer: 'Disclaimer',
+                    legalContact: 'Contact',
+                    yourSituation: 'Your situation',
+                    currentCityOptional: 'Current city (optional)',
+                    destination: 'Destination',
+                    monthlyIncome: 'Monthly net income',
+                    savings: 'Existing savings (optional)',
+                    savingsHint: 'Same currency as income; leave blank to use 0.',
+                    currency: 'Currency',
+                    household: 'Household',
+                    single: 'Single',
+                    couple: 'Couple',
+                    family: 'Family',
+                    lifestyle: 'Lifestyle',
+                    tierBudget: 'Budget',
+                    tierBalanced: 'Balanced',
+                    tierComfort: 'Comfort',
+                    tierLuxury: 'Luxury',
+                    housing: 'Housing',
+                    housingLocal: 'Local rental',
+                    housingExpat: 'Expat serviced',
+                    compare: 'Compare',
+                    errSameCity: 'Please choose two different cities.',
+                    errIncome: 'Enter a valid positive monthly income.',
+                    resultPlaceholder: 'Results will appear here after calculation.',
+                    resultTitle: 'Results',
+                    headlineVerdict: '{from} → {to}: {direction} after the move; monthly balance {amount}.',
+                    headlineWider: 'more comfortable',
+                    headlineTighter: 'tighter',
+                    equivalentSalary: 'PPP equivalent salary',
+                    fxSalary: 'FX salary',
+                    monthlySurplus: 'Monthly surplus',
+                    savingsRate: 'Savings rate',
+                    yearlySurplus: 'Yearly surplus',
+                    purchasingPower: 'Purchasing power',
+                    pppVsFxGap: 'PPP vs FX gap',
+                    breakdown: 'Breakdown',
+                    rent: 'Rent',
+                    coworking: 'Coworking',
+                    food: 'Food',
+                    transport: 'Transport',
+                    utilitiesInternet: 'Utilities + Internet',
+                    leisure: 'Leisure',
+                    insuranceLabel: 'Medical insurance',
+                    insuranceNote: 'Commercial medical/travel insurance, excluding local social security.',
+                    visaAmortized: 'Visa amort.',
+                    total: 'Total',
+                    internet: 'Internet',
+                    medianIncome: 'Local median income',
+                    visaNote: 'Visa note',
+                    editRent: 'Edit rent',
+                    resetRent: 'Reset rent',
+                    errorGeneric: 'Something went wrong. Please check your inputs.',
+                    targetMonthlyCost: 'Target monthly cost',
+                    targetMonthlyCostDesc: 'Estimated monthly essentials at your chosen lifestyle and housing tier.',
+                    fxIncome: 'Income converted at the exchange rate',
+                    fxIncomeDesc: 'Your current income converted at the FX rate, purely a numerical conversion.',
+                    pppIncome: 'Income for the same standard of living',
+                    pppNeed: 'Income needed for the same standard of living',
+                    pppIncomeDesc: 'The monthly income needed in the target city to keep the same standard of living.',
+                    monthlySurplusDesc: 'What remains each month after subtracting the target city’s monthly cost from your converted income.',
+                    savingsRateDesc: 'Monthly surplus as a share of monthly income.',
+                    yearlySurplusDesc: 'Monthly surplus multiplied by 12.',
+                    powerRatio: 'Purchasing power ratio',
+                    powerRatioDesc: 'Above 1 means more comfortable than now; below 1 means tighter; around 1 means roughly the same.',
+                    pppFxGap: 'Gap between the two measures',
+                    pppFxGapDesc: 'The gap between the purchasing-power equivalent and the FX-converted income; a larger gap means a larger FX distortion.',
+                    verdictSurplus: 'In FX terms, your income still has a surplus after covering the same standard of living in the destination city.',
+                    verdictGap: 'In FX terms, your income falls short of maintaining the same standard of living in the destination city.',
+                    gapLegend: 'Gap = income needed for the same standard of living − FX-converted income; positive means the need is higher, negative means converted income is higher.',
+                    housingLocalDesc: 'An apartment or shared flat typically rented by locals, at everyday prices.',
+                    housingExpatDesc: 'Furnished serviced apartments or expat-oriented compounds with English service and better locations; rent is higher.',
+                    visaGrayArea: 'Visa gray area',
+                    visaNoteFallback: 'Work or residence requirements depend on your nationality; check official embassy or immigration rules.',
+                    savingsBuffer: 'Savings buffer',
+                    runwayMonths: 'Runway with savings',
+                    bufferExplain: 'How many months your savings alone could cover the target city’s monthly cost.',
+                    runwayExplain: 'How many months your savings could cover the monthly shortfall at the target city.',
+                    needSourceCityHint: 'Select a current city to see the same-standard-of-living comparison.',
+                    errDestinationReq: 'Choose a destination city.',
+                    errCurrency: 'This currency has no exchange rate available.',
+                    rankTitle: 'City ranking',
+                    rankByIncome: 'By income',
+                    rankByBudget: 'By budget',
+                    budgetLabel: 'Monthly budget ({currency})',
+                    affordable: 'Within budget',
+                    overBudget: 'Over budget',
+                    headroom: 'Headroom',
+                    noAffordable: 'No cities fit this budget yet. Try a higher monthly budget.',
+                    selectedTarget: 'Selected destination',
+                    monthlyCost: 'Monthly cost',
+                    shareLink: 'Copy share link',
+                    copyLink: 'Copy link',
+                    linkCopied: 'Copied',
+                    copyFailed: 'Could not copy the link. Please copy the address bar URL manually.',
+                    methodTitle: 'Methodology & sources',
+                    methodCalc: 'Calculation basis',
+                    methodCalcBody: 'Monthly basket: rent, coworking, food, transport, utilities + internet, leisure, medical insurance and visa amortization. Household factors scale rent and food. Results show both PPP-equivalent and FX-converted views. Insurance means commercial medical/travel insurance, excluding local social security. Destination rent can be overridden manually.',
+                    methodSources: 'Data sources',
+                    methodSourcesBody: 'City-level sources are listed in each city card under the collapsible "Data sources" section. This panel does not repeat the full list and does not invent unregistered sources.',
+                    methodFreshness: 'Data freshness',
+                    methodFreshnessBody: 'Costs are refreshed quarterly and labelled with the current snapshot month. FX rates are a static reference snapshot; near-real-time rates may be added later.',
+                    disclaimer: 'Disclaimer',
+                    disclaimerBody: 'Results are estimates for reference only and do not constitute visa, tax, legal or investment advice. Actual prices, policies, banking and visa conditions are subject to official and real-time quotes.',
+                    chinaAlertTitle: 'China-specific notes',
+                    chinaAlertVisa: 'China has no dedicated digital nomad visa; working remotely for an overseas employer on a tourist or visa-free basis is a gray area.',
+                    chinaAlertTax: 'A stay of 183 days or more may create tax residency; consult a professional tax adviser.',
+                    chinaAlertNetwork: 'Some commonly used online services may require a VPN; local bank account opening is restricted.',
+                    chinaAlertOfficial: 'Visa, tax and network policies are subject to the latest official rules.',
+                    expandPanel: 'Expand',
+                    collapsePanel: 'Collapse',
+                    faqTitle: 'Frequently asked questions',
+                    faqQ1: 'What does this tool compare?',
+                    faqA1: 'It compares living costs and purchasing power between two cities, showing equivalent income, monthly surplus, savings rate and a detailed budget breakdown.',
+                    faqQ2: 'What is the difference between PPP-equivalent income and FX conversion?',
+                    faqA2: 'FX conversion only converts currency. PPP-equivalent income estimates the income needed to keep the same standard of living in the destination; viewing both shows how local price levels affect your income.',
+                    faqQ3: 'What is included in the monthly budget?',
+                    faqA3: 'Rent, coworking, food, transport, utilities + internet, leisure, commercial medical/travel insurance and visa amortization. Household size adjusts rent and food. Mortgages, investments and major medical costs are excluded.',
+                    faqQ4: 'Does it include social security or income tax?',
+                    faqA4: 'No. Insurance means commercial medical/travel insurance and excludes local social security, housing fund contributions and personal income tax. Figures are estimated on a pre-deduction local basis.',
+                    faqQ5: 'How recent is the data?',
+                    faqA5: 'Cost baskets are refreshed quarterly and labelled with a snapshot month. FX rates are a static reference snapshot; near-real-time rates may be added later.',
+                    faqQ6: 'Is this visa, tax or legal advice?',
+                    faqA6: 'No. Results are budget estimates only. Before relocating, rely on official policies and professional advice.',
+                    dataSnapshot: 'Data snapshot',
+                    snapshotLabel: 'Data snapshot',
+                    metaSnapshotBoth: 'Data & FX snapshot {month}',
+                    fxPair: '1 {src} = {rate} {tgt}',
+                    fxStatic: 'Static reference rate',
+                    fxSnapshot: 'Snapshot',
+                    dataSources: 'Data sources',
+                    dataSourcesFallback: 'No public sources listed; values are estimates.',
+                    methodologyAnchor: 'Estimates from public sources, see {link}.'
+                },
+                zh: {
+                    pageTitle: '城市生活成本与购买力对比 | XYZ Studio',
+                    metaDescription: '对比双城生活成本、购买力与收入，适用于迁居、外派、远程工作与定居规划；浏览器内完成估算。',
+                    metaKeywords: '城市生活成本, 购买力对比, 收入换算, 双城对比, 移居成本, 外派生活成本, 远程工作, 预算估算',
+                    toolName: '城市生活成本与购买力对比',
+                    heroTagline: '对比两座城市的生活成本，看清你的收入在当地能覆盖怎样的生活——适用于跨城迁居、外派、定居、家庭搬迁与远程工作。',
+                    heroDesc: '选择出发与目的地城市，估算本地预算、月结余与储蓄率，并并列查看平价购买力与汇率折算结果；所有计算均在浏览器本地完成。',
+                    card1Title: '双城成本对比',
+                    card1Desc: '出发地与目的地城市选择，搭配本地生活成本篮子。',
+                    card2Title: '结余与购买力估算',
+                    card2Desc: '剩余结余、储蓄率与购买力倍数对比。',
+                    copyright: '© 2026 XYZ Studio · 所有工具均在浏览器本地运行。',
+                    legalPrivacy: '隐私政策',
+                    legalDisclaimer: '免责声明',
+                    legalContact: '联系我们',
+                    yourSituation: '当前情况',
+                    currentCityOptional: '当前城市（可选）',
+                    destination: '目的地',
+                    monthlyIncome: '月税后收入',
+                    savings: '现有存款（可选）',
+                    savingsHint: '与收入同币种；留空按 0 计算。',
+                    currency: '货币',
+                    household: '家庭结构',
+                    single: '单身',
+                    couple: '两人同行',
+                    family: '家庭',
+                    lifestyle: '生活档位',
+                    tierBudget: '节约',
+                    tierBalanced: '均衡',
+                    tierComfort: '舒适',
+                    tierLuxury: '奢华',
+                    housing: '住房',
+                    housingLocal: '本地普通租房',
+                    housingExpat: '涉外服务式公寓',
+                    compare: '开始对比',
+                    errSameCity: '请选择两座不同的城市。',
+                    errIncome: '请输入有效的月收入（正数）。',
+                    resultPlaceholder: '计算结果将在此展示。',
+                    resultTitle: '计算结果',
+                    headlineVerdict: '{from} → {to}：迁居后{direction}，每月结余 {amount}。',
+                    headlineWider: '更宽裕',
+                    headlineTighter: '更紧张',
+                    equivalentSalary: 'PPP 等值薪资',
+                    fxSalary: 'FX 折算薪资',
+                    monthlySurplus: '月结余',
+                    savingsRate: '储蓄率',
+                    yearlySurplus: '年结余',
+                    purchasingPower: '购买力倍数',
+                    pppVsFxGap: 'PPP 与 FX 差额',
+                    breakdown: '分项账单',
+                    rent: '房租',
+                    coworking: '联合办公',
+                    food: '餐饮',
+                    transport: '交通',
+                    utilitiesInternet: '水电与网络',
+                    leisure: '休闲',
+                    insuranceLabel: '医疗保险',
+                    insuranceNote: '商业医疗/旅行保险，不含当地社保。',
+                    visaAmortized: '签证摊销',
+                    total: '合计',
+                    internet: '网速',
+                    medianIncome: '当地收入中位数',
+                    visaNote: '签证备注',
+                    editRent: '编辑房租',
+                    resetRent: '恢复默认',
+                    errorGeneric: '出现问题，请检查输入。',
+                    targetMonthlyCost: '目标城月生活成本',
+                    targetMonthlyCostDesc: '按所选生活方式与住房档，在目标城每月的必要开销。',
+                    fxIncome: '汇率折算后收入',
+                    fxIncomeDesc: '按汇率把当前收入换算成目标城货币，仅做数字换算。',
+                    pppIncome: '维持同等生活所需收入',
+                    pppNeed: '维持同等生活所需',
+                    pppIncomeDesc: '在目标城过上和现在一样的生活水平，需要多少月收入。',
+                    monthlySurplusDesc: '折算收入减去目标城月生活成本后，每月剩余多少。',
+                    savingsRateDesc: '月结余占月收入的比例。',
+                    yearlySurplusDesc: '月结余 × 12。',
+                    powerRatio: '购买力倍数',
+                    powerRatioDesc: '>1 比现在更宽裕，<1 更紧张，约 1 基本持平。',
+                    pppFxGap: '两口径差额',
+                    pppFxGapDesc: '平价等值与汇率折算的差额，差额越大说明汇率口径偏差越大。',
+                    verdictSurplus: '按汇率看，你的收入在当地覆盖同等生活后仍有富余。',
+                    verdictGap: '按汇率看，你的收入在当地维持同等生活尚有缺口。',
+                    gapLegend: '差额 = 同等生活所需 − 折算收入；正数表示所需更高，负数表示折算收入更高。',
+                    housingLocalDesc: '本地居民常租的公寓或合租，民生价位。',
+                    housingExpatDesc: '带家具、英文服务、地段更好的涉外小区或服务式公寓，租金更高。',
+                    visaGrayArea: '签证灰色地带',
+                    visaNoteFallback: '工作或居留要求取决于国籍，请以官方使馆或移民部门规定为准。',
+                    savingsBuffer: '存款安全垫',
+                    runwayMonths: '存款可支撑',
+                    bufferExplain: '仅靠现有存款，可覆盖目标城月生活成本的月数。',
+                    runwayExplain: '仅靠现有存款，可覆盖目标城每月缺口的月数。',
+                    needSourceCityHint: '选择当前城市后，可获得同等生活水平的对比。',
+                    errDestinationReq: '请选择目的城市。',
+                    errCurrency: '该币种缺少可用汇率。',
+                    rankTitle: '城市排行',
+                    rankByIncome: '按收入',
+                    rankByBudget: '按预算',
+                    budgetLabel: '月预算（{currency}）',
+                    affordable: '可负担',
+                    overBudget: '超出预算',
+                    headroom: '预算余量',
+                    noAffordable: '暂时没有符合预算的城市，试试提高月预算。',
+                    selectedTarget: '当前目的地',
+                    monthlyCost: '月生活成本',
+                    shareLink: '复制分享链接',
+                    copyLink: '复制链接',
+                    linkCopied: '已复制',
+                    copyFailed: '复制失败，请手动复制地址栏链接。',
+                    methodTitle: '方法论与来源',
+                    methodCalc: '计算口径',
+                    methodCalcBody: '月度篮子包括房租、联合办公、餐饮、交通、水电网、休闲、医疗保险与签证摊销。家庭系数作用于房租与餐饮。结果同时给出 PPP 等值与汇率折算双口径。保险为商业医疗/旅行保险，不含当地社保。目的城房租可手动覆盖。',
+                    methodSources: '数据来源',
+                    methodSourcesBody: '城市级来源见各城卡片中可折叠的「数据来源」列表；本面板不重复罗列长清单，也不编造未登记来源。',
+                    methodFreshness: '时效',
+                    methodFreshnessBody: '成本按季度刷新，并标注当前快照月份。汇率为静态参考快照，后续将接入准实时汇率。',
+                    disclaimer: '免责声明',
+                    disclaimerBody: '结果为估算参考，不构成签证、税务、法律或投资建议；实际价格、政策与开户/签证条件以官方及实时报价为准。',
+                    chinaAlertTitle: '中国专项提示',
+                    chinaAlertVisa: '中国无专门的数字游民签证；以游客/免签身份为境外雇主远程工作属于灰色地带。',
+                    chinaAlertTax: '停留满 183 天可能构成税务居民，建议咨询专业税务意见。',
+                    chinaAlertNetwork: '常用网络服务可能需要 VPN；本地银行开户受限。',
+                    chinaAlertOfficial: '签证、税务与网络政策以官方最新口径为准。',
+                    expandPanel: '展开',
+                    collapsePanel: '收起',
+                    faqTitle: '常见问题',
+                    faqQ1: '这个工具对比什么？',
+                    faqA1: '对比双城生活成本与购买力，给出等值收入、月结余、储蓄率与分项账单。',
+                    faqQ2: 'PPP 等值与汇率折算有什么区别？',
+                    faqA2: '汇率折算只做币种换算；PPP 等值估算在当地维持同等生活所需的收入；并列查看可了解物价水平对收入的影响。',
+                    faqQ3: '月预算包含哪些？',
+                    faqA3: '房租、联合办公、餐饮、交通、水电网、休闲、商业医疗/旅行保险、签证摊销；家庭规模会调整房租与餐饮；不含房贷、投资与大额医疗。',
+                    faqQ4: '是否包含社保或个税？',
+                    faqA4: '不含。保险项为商业医疗/旅行保险，不含当地社保、公积金与工资个税；数字按本地扣除前口径估算。',
+                    faqQ5: '数据有多新？',
+                    faqA5: '成本篮子按季度刷新并标注快照月份；汇率为静态参考快照，后续接入准实时汇率。',
+                    faqQ6: '是否构成签证/税务/法律建议？',
+                    faqA6: '不构成。结果仅为预算估算，迁居前请以官方政策与专业意见为准。',
+                    dataSnapshot: '数据快照',
+                    snapshotLabel: '数据快照',
+                    metaSnapshotBoth: '数据与汇率快照 {month}',
+                    fxPair: '1 {src} = {rate} {tgt}',
+                    fxStatic: '静态参考汇率',
+                    fxSnapshot: '快照',
+                    dataSources: '数据来源',
+                    dataSourcesFallback: '暂无公开来源，数值为估算。',
+                    methodologyAnchor: '基于公开来源估算，详见{link}。'
+                }
+        };
+
+        window.NOMAD_I18N = XYZ.initI18n({
+            storageKey: 'xyzstudioLang',
+            toggleId: 'langToggle',
+            dict: window.NOMAD_DICT
+        });
+
+        // 保留 H1 关键词高亮：i18n 工厂使用 textContent，会清掉内联标记
+        (function () {
+            var title = document.querySelector('h1[data-i18n="toolName"]');
+            if (!title) return;
+
+            function highlightTitle() {
+                var lang = XYZ.getLang();
+                var keyword = lang === 'zh' ? '购买力' : 'Purchasing Power';
+                var text = title.textContent;
+                if (text.indexOf(keyword) === -1) return;
+                title.innerHTML = text.replace(keyword, '<span class="hero-highlight">' + keyword + '</span>');
+            }
+
+            highlightTitle();
+            new MutationObserver(highlightTitle).observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ['lang']
+            });
+        })();
+    </script>
+    <script src="js/app.js"></script>
+</body>
+</html>
