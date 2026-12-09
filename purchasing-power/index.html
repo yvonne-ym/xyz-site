@@ -21,8 +21,69 @@
     <meta name="twitter:title" content="City Cost &amp; Purchasing Power Calculator | XYZ Studio">
     <meta name="twitter:description" content="Compare city living costs, purchasing power and income for relocation, expat assignments, remote work and settling down. Browser-based bilingual estimates.">
 
-    <!-- FAQPage Schema 由 app.js 按当前语言重建 -->
-    <script type="application/ld+json" id="faqSchema"></script>
+    <!-- FAQPage Schema：英文默认静态输出，JS 仅在切换中文时重建 -->
+    <script type="application/ld+json" id="faqSchema">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "What does this tool compare?",
+                "url": "https://xyzstudio.cc/purchasing-power/#faq-1",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "It compares living costs and purchasing power between two cities, showing equivalent income, monthly surplus, savings rate and a detailed budget breakdown."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "What is the difference between PPP-equivalent income and FX conversion?",
+                "url": "https://xyzstudio.cc/purchasing-power/#faq-2",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "FX conversion only converts currency. PPP-equivalent income estimates the income needed to keep the same standard of living in the destination; viewing both shows how local price levels affect your income."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "What is included in the monthly budget?",
+                "url": "https://xyzstudio.cc/purchasing-power/#faq-3",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Rent, coworking, food, transport, utilities + internet, leisure, commercial medical/travel insurance and visa amortization. Household size adjusts rent and food. Mortgages, investments and major medical costs are excluded."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Does it include social security or income tax?",
+                "url": "https://xyzstudio.cc/purchasing-power/#faq-4",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "No. Insurance means commercial medical/travel insurance and excludes local social security, housing fund contributions and personal income tax. Figures are estimated on a pre-deduction local basis."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "How recent is the data?",
+                "url": "https://xyzstudio.cc/purchasing-power/#faq-5",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Cost baskets are reviewed quarterly and pinned to a snapshot month. FX rates are a static reference snapshot; near-real-time rates will be connected later."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Is this visa, tax or legal advice?",
+                "url": "https://xyzstudio.cc/purchasing-power/#faq-6",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "No. Results are budget estimates only. Before relocating, rely on official policies and professional advice."
+                }
+            }
+        ]
+    }
+    </script>
 
     <meta name="theme-color" content="#0f172a">
 
