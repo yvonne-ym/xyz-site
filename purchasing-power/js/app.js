@@ -334,7 +334,7 @@
     function buildFaqSchema() {
         const script = document.getElementById('faqSchema');
         if (!script) return;
-        const base = 'https://xyzstudio.cc/purchasing-power/index.html';
+        const base = 'https://xyzstudio.cc/purchasing-power/';
         const mainEntity = [];
         for (let index = 1; index <= 6; index += 1) {
             const question = t('faqQ' + index);
