@@ -152,9 +152,44 @@
             </p>
         </section>
 
-        <!-- 工具网格：由 XYZ.TOOLS 动态渲染 -->
+        <!-- 工具网格：静态骨架保证爬虫与禁用 JS 时可见，JS 仅按语言更新文案 -->
         <section class="mx-auto w-full max-w-5xl px-4 pb-20 sm:px-6">
-            <div id="toolGrid" class="grid grid-cols-1 gap-6 sm:grid-cols-2"></div>
+            <div id="toolGrid" class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <a href="./token-calculator/index.html" class="xyz-card tool-card flex h-full w-full flex-col"
+                   style="--tool-accent:#3b82f6" data-tool-id="token-calculator">
+                    <span class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border"
+                          style="background-color: rgba(59,130,246,0.1); border-color: rgba(59,130,246,0.25); color:#3b82f6;">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                        </svg>
+                    </span>
+                    <h3 class="mb-0 text-xl font-semibold" style="color: var(--text-1);" data-field="name">LLM Token Cost Calculator</h3>
+                    <p class="mt-2 flex-1 text-sm" style="color: var(--text-2);" data-field="description">Count tokens and estimate API costs across major LLMs.</p>
+                    <span class="tool-cta mt-auto inline-flex items-center gap-1 pt-5 text-sm font-medium">
+                        <span data-i18n="toolCta">Open tool</span>
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                    </span>
+                </a>
+                <a href="./purchasing-power/index.html" class="xyz-card tool-card flex h-full w-full flex-col"
+                   style="--tool-accent:#f59e0b" data-tool-id="purchasing-power">
+                    <span class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border"
+                          style="background-color: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.25); color:#f59e0b;">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3v18M5 21h14M6 7h12M6 7l-3 6a3 3 0 006 0L6 7zM18 7l3 6a3 3 0 01-6 0l3-6z"/>
+                        </svg>
+                    </span>
+                    <h3 class="mb-0 text-xl font-semibold" style="color: var(--text-1);" data-field="name">City Cost &amp; Purchasing Power Calculator</h3>
+                    <p class="mt-2 flex-1 text-sm" style="color: var(--text-2);" data-field="description">Compare living costs, equivalent salary and monthly surplus between two cities — for relocation, expat assignments and remote work.</p>
+                    <span class="tool-cta mt-auto inline-flex items-center gap-1 pt-5 text-sm font-medium">
+                        <span data-i18n="toolCta">Open tool</span>
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                    </span>
+                </a>
+            </div>
         </section>
     </main>
 
@@ -193,7 +228,7 @@
                 return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alpha + ')';
             }
 
-            // 依据 XYZ.TOOLS 注册表与当前语言渲染工具卡片，不在 HTML 中硬编码
+            // 依据 XYZ.TOOLS 注册表与当前语言增强工具卡片：优先更新静态卡片文案，缺失时才动态补建
             function renderTools() {
                 var grid = document.getElementById('toolGrid');
                 if (!grid || !window.XYZ || !Array.isArray(XYZ.TOOLS)) return;
@@ -201,29 +236,39 @@
                 var lang = XYZ.getLang();
                 var useZh = lang === 'zh';
 
-                grid.innerHTML = '';
-
                 XYZ.TOOLS.forEach(function (tool) {
                     var name = (useZh && tool.nameZh) ? tool.nameZh : tool.nameEn;
                     var description = (useZh && tool.descriptionZh) ? tool.descriptionZh : tool.descriptionEn;
 
-                    var card = document.createElement('a');
-                    card.className = 'xyz-card tool-card flex h-full w-full flex-col';
-                    card.href = tool.url;
-                    card.style.setProperty('--tool-accent', tool.accent);
+                    // 静态卡片以 data-tool-id 关联注册表，命中时只替换文案，保留 href、图标与样式
+                    var card = grid.querySelector('[data-tool-id="' + tool.id + '"]');
+                    if (card) {
+                        var nameNode = card.querySelector('[data-field="name"]');
+                        var descNode = card.querySelector('[data-field="description"]');
+                        if (nameNode) nameNode.textContent = name;
+                        if (descNode) descNode.textContent = description;
+                        return;
+                    }
 
-                    card.innerHTML =
+                    // 兜底：未来注册表新增但 HTML 未同步写入静态卡片时，仍动态生成一张
+                    var created = document.createElement('a');
+                    created.className = 'xyz-card tool-card flex h-full w-full flex-col';
+                    created.href = tool.url;
+                    created.setAttribute('data-tool-id', tool.id);
+                    created.style.setProperty('--tool-accent', tool.accent);
+
+                    created.innerHTML =
                         '<span class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border" style="background-color: ' + hexToRgba(tool.accent, 0.1) + '; border-color: ' + hexToRgba(tool.accent, 0.25) + '; color: ' + tool.accent + ';">' +
                             tool.icon +
                         '</span>' +
-                        '<h3 class="mb-0 text-xl font-semibold" style="color: var(--text-1);">' + name + '</h3>' +
-                        '<p class="mt-2 flex-1 text-sm" style="color: var(--text-2);">' + description + '</p>' +
+                        '<h3 class="mb-0 text-xl font-semibold" style="color: var(--text-1);" data-field="name">' + name + '</h3>' +
+                        '<p class="mt-2 flex-1 text-sm" style="color: var(--text-2);" data-field="description">' + description + '</p>' +
                         '<span class="tool-cta mt-auto inline-flex items-center gap-1 pt-5 text-sm font-medium">' +
                             '<span data-i18n="toolCta">Open tool</span>' +
                             '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>' +
                         '</span>';
 
-                    grid.appendChild(card);
+                    grid.appendChild(created);
                 });
             }
 
