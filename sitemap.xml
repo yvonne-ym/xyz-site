@@ -19,20 +19,20 @@
         <priority>0.8</priority>
     </url>
     <url>
-        <loc>https://xyzstudio.cc/privacy.html</loc>
-        <lastmod>2026-12-06</lastmod>
+        <loc>https://xyzstudio.cc/privacy</loc>
+        <lastmod>2026-12-14</lastmod>
         <changefreq>yearly</changefreq>
         <priority>0.3</priority>
     </url>
     <url>
-        <loc>https://xyzstudio.cc/disclaimer.html</loc>
-        <lastmod>2026-12-06</lastmod>
+        <loc>https://xyzstudio.cc/disclaimer</loc>
+        <lastmod>2026-12-14</lastmod>
         <changefreq>yearly</changefreq>
         <priority>0.3</priority>
     </url>
     <url>
-        <loc>https://xyzstudio.cc/contact.html</loc>
-        <lastmod>2026-12-06</lastmod>
+        <loc>https://xyzstudio.cc/contact</loc>
+        <lastmod>2026-12-14</lastmod>
         <changefreq>yearly</changefreq>
         <priority>0.3</priority>
     </url>
