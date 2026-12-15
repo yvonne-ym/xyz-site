@@ -153,79 +153,114 @@
         city({
             id: 'shenzhen', nameEn: 'Shenzhen', nameZh: '深圳',
             countryEn: 'China', countryZh: '中国', region: 'asia',
-            currency: 'CNY', fxToUsd: 0.149, fxToCny: 1,
-            housingTiers: housing(9000, 6000, 14000, 9500),
+            currency: 'CNY', fxToUsd: 0.1493, fxToCny: 1,
+            housingTiers: housing(5250, 3300, 8150, 5200),
             tiers: tiers([600, 1900, 350, 550, 450, 250], 0),
-            prices: prices(45, 260, 35, 150, 200),
-            medianNetIncomeLocal: 10000, internetMbps: 500,
+            prices: prices(25, 200, 21.5, 88, 120),
+            medianNetIncomeLocal: 12500, internetMbps: 500,
             tagsEn: ['Tech hub', 'Modern', 'Metro', 'Visa gray area'],
-            tagsZh: ['科技中心', '现代', '地铁', '签证灰色地带']
+            tagsZh: ['科技中心', '现代', '地铁', '签证灰色地带'],
+            sources: [
+                'Numbeo Shenzhen cost of living, Dec 2026',
+                'Expat rent derived from local rent ratio (not a verified figure)',
+                'FX: Sina Finance close 2026-12-11'
+            ]
         }),
         city({
             id: 'guangzhou', nameEn: 'Guangzhou', nameZh: '广州',
             countryEn: 'China', countryZh: '中国', region: 'asia',
-            currency: 'CNY', fxToUsd: 0.149, fxToCny: 1,
-            housingTiers: housing(7500, 5500, 12000, 8500),
+            currency: 'CNY', fxToUsd: 0.1493, fxToCny: 1,
+            housingTiers: housing(3400, 1950, 5450, 3000),
             tiers: tiers([500, 1700, 300, 500, 380, 180], 0),
-            prices: prices(35, 220, 30, 130, 200),
-            medianNetIncomeLocal: 9000, internetMbps: 400,
+            prices: prices(20, 200, 18.5, 91, 120),
+            medianNetIncomeLocal: 10500, internetMbps: 400,
             tagsEn: ['Cantonese culture', 'Trade hub', 'Metro', 'Visa gray area'],
-            tagsZh: ['广府文化', '商贸中心', '地铁', '签证灰色地带']
+            tagsZh: ['广府文化', '商贸中心', '地铁', '签证灰色地带'],
+            sources: [
+                'Numbeo Guangzhou cost of living, Dec 2026',
+                'Expat rent derived from local rent ratio (not a verified figure)',
+                'FX: Sina Finance close 2026-12-11'
+            ]
         }),
         city({
             id: 'hangzhou', nameEn: 'Hangzhou', nameZh: '杭州',
             countryEn: 'China', countryZh: '中国', region: 'asia',
-            currency: 'CNY', fxToUsd: 0.149, fxToCny: 1,
-            housingTiers: housing(7000, 5000, 11000, 8000),
+            currency: 'CNY', fxToUsd: 0.1493, fxToCny: 1,
+            housingTiers: housing(3650, 2200, 5750, 3500),
             tiers: tiers([500, 1700, 250, 500, 450, 220], 0),
-            prices: prices(38, 230, 32, 130, 180),
-            medianNetIncomeLocal: 9500, internetMbps: 500,
+            prices: prices(25, 170, 23.4, 80, 120),
+            medianNetIncomeLocal: 8750, internetMbps: 500,
             tagsEn: ['West Lake', 'Tech', 'Tea culture', 'Visa gray area'],
-            tagsZh: ['西湖', '科技', '茶文化', '签证灰色地带']
+            tagsZh: ['西湖', '科技', '茶文化', '签证灰色地带'],
+            sources: [
+                'Numbeo Hangzhou cost of living, Dec 2026',
+                'Expat rent derived from local rent ratio (not a verified figure)',
+                'FX: Sina Finance close 2026-12-11'
+            ]
         }),
         city({
             id: 'chengdu', nameEn: 'Chengdu', nameZh: '成都',
             countryEn: 'China', countryZh: '中国', region: 'asia',
-            currency: 'CNY', fxToUsd: 0.149, fxToCny: 1,
-            housingTiers: housing(5500, 4000, 9000, 6500),
+            currency: 'CNY', fxToUsd: 0.1493, fxToCny: 1,
+            housingTiers: housing(2950, 1500, 4850, 2450),
             tiers: tiers([400, 1400, 200, 450, 400, 180], 0),
-            prices: prices(30, 180, 25, 110, 180),
-            medianNetIncomeLocal: 8000, internetMbps: 300,
+            prices: prices(20, 150, 18, 78.4, 175),
+            medianNetIncomeLocal: 9250, internetMbps: 300,
             tagsEn: ['Slow living', 'Food', 'Pandas', 'Visa gray area'],
-            tagsZh: ['慢生活', '美食', '熊猫', '签证灰色地带']
+            tagsZh: ['慢生活', '美食', '熊猫', '签证灰色地带'],
+            sources: [
+                'Numbeo Chengdu cost of living, Dec 2026',
+                'Expat rent derived from local rent ratio (not a verified figure)',
+                'FX: Sina Finance close 2026-12-11'
+            ]
         }),
         city({
             id: 'chongqing', nameEn: 'Chongqing', nameZh: '重庆',
             countryEn: 'China', countryZh: '中国', region: 'asia',
-            currency: 'CNY', fxToUsd: 0.149, fxToCny: 1,
-            housingTiers: housing(4500, 3500, 7500, 5500),
+            currency: 'CNY', fxToUsd: 0.1493, fxToCny: 1,
+            housingTiers: housing(2600, 1200, 4350, 1900),
             tiers: tiers([350, 1200, 200, 400, 350, 150], 0),
-            prices: prices(25, 160, 22, 100, 160),
-            medianNetIncomeLocal: 7000, internetMbps: 300,
+            prices: prices(18, 150, 13.7, 54.1, 120),
+            medianNetIncomeLocal: 9200, internetMbps: 300,
             tagsEn: ['Mountain city', 'Hotpot', 'Night views', 'Visa gray area'],
-            tagsZh: ['山城', '火锅', '夜景', '签证灰色地带']
+            tagsZh: ['山城', '火锅', '夜景', '签证灰色地带'],
+            sources: [
+                'Numbeo Chongqing cost of living, Dec 2026',
+                'Expat rent derived from local rent ratio (not a verified figure)',
+                'FX: Sina Finance close 2026-12-11'
+            ]
         }),
         city({
             id: 'xian', nameEn: "Xi'an", nameZh: '西安',
             countryEn: 'China', countryZh: '中国', region: 'asia',
-            currency: 'CNY', fxToUsd: 0.149, fxToCny: 1,
-            housingTiers: housing(4200, 3200, 7000, 5000),
+            currency: 'CNY', fxToUsd: 0.1493, fxToCny: 1,
+            housingTiers: housing(1950, 1300, 3250, 2050),
             tiers: tiers([300, 1200, 180, 380, 350, 150], 0),
-            prices: prices(25, 150, 22, 100, 150),
-            medianNetIncomeLocal: 6500, internetMbps: 300,
+            prices: prices(19, 120, 14.1, 75.8, 160),
+            medianNetIncomeLocal: 10000, internetMbps: 300,
             tagsEn: ['Ancient capital', 'History', 'Food', 'Visa gray area'],
-            tagsZh: ['古都', '历史', '美食', '签证灰色地带']
+            tagsZh: ['古都', '历史', '美食', '签证灰色地带'],
+            sources: [
+                "Numbeo Xi'an cost of living, Dec 2026",
+                'Expat rent derived from local rent ratio (not a verified figure)',
+                'FX: Sina Finance close 2026-12-11'
+            ]
         }),
         city({
             id: 'kunming', nameEn: 'Kunming', nameZh: '昆明',
             countryEn: 'China', countryZh: '中国', region: 'asia',
-            currency: 'CNY', fxToUsd: 0.149, fxToCny: 1,
-            housingTiers: housing(3800, 3000, 6500, 4500),
+            currency: 'CNY', fxToUsd: 0.1493, fxToCny: 1,
+            housingTiers: housing(1650, 1300, 2800, 1950),
             tiers: tiers([300, 1100, 180, 350, 320, 140], 0),
-            prices: prices(22, 140, 20, 90, 140),
-            medianNetIncomeLocal: 6000, internetMbps: 300,
+            prices: prices(15, 130, 19.3, 92.2, 200),
+            medianNetIncomeLocal: 6400, internetMbps: 300,
             tagsEn: ['Mild climate', 'Nature', 'Yunnan gateway', 'Visa gray area'],
-            tagsZh: ['气候温和', '自然风光', '云南门户', '签证灰色地带']
+            tagsZh: ['气候温和', '自然风光', '云南门户', '签证灰色地带'],
+            sources: [
+                'Numbeo Kunming cost of living, Dec 2026',
+                'Expat rent derived from local rent ratio (not a verified figure)',
+                'FX: Sina Finance close 2026-12-11'
+            ]
         }),
         city({
             id: 'dali', nameEn: 'Dali', nameZh: '大理',
@@ -254,13 +289,18 @@
         city({
             id: 'bangkok', nameEn: 'Bangkok', nameZh: '曼谷',
             countryEn: 'Thailand', countryZh: '泰国', region: 'asia',
-            currency: 'THB', fxToUsd: 0.029, fxToCny: 0.208,
-            housingTiers: housing(28000, 18000, 45000, 30000),
+            currency: 'THB', fxToUsd: 0.02939, fxToCny: 0.196852,
+            housingTiers: housing(23500, 12000, 38000, 20000),
             tiers: tiers([4000, 9000, 2000, 2500, 4000, 1800], 300),
-            prices: prices(70, 600, 90, 600, 1500),
-            medianNetIncomeLocal: 25000, internetMbps: 300,
+            prices: prices(100, 1200, 87.4, 580, 1350),
+            medianNetIncomeLocal: 20000, internetMbps: 300,
             tagsEn: ['Capital', 'Street food', 'Metro', 'Digital nomad hub'],
             tagsZh: ['首都', '街头美食', '地铁', '数字游民聚集地'],
+            sources: [
+                'Numbeo Bangkok cost of living, Dec 2026',
+                'Expat rent derived from local rent ratio (not a verified figure)',
+                'FX: Sina Finance close 2026-12-11'
+            ],
             visa: THAILAND_VISA
         }),
         city({
@@ -283,13 +323,18 @@
         city({
             id: 'da-nang', nameEn: 'Da Nang', nameZh: '岘港',
             countryEn: 'Vietnam', countryZh: '越南', region: 'asia',
-            currency: 'VND', fxToUsd: 0.000039, fxToCny: 0.00028,
-            housingTiers: housing(12000000, 8000000, 22000000, 15000000),
+            currency: 'VND', fxToUsd: 3.834e-05, fxToCny: 0.000257,
+            housingTiers: housing(16000000, 9550000, 29350000, 17900000),
             tiers: tiers([2000000, 6000000, 800000, 1000000, 1500000, 800000], 0),
-            prices: prices(30000, 400000, 35000, 300000, 0),
-            medianNetIncomeLocal: 10000000, internetMbps: 200,
+            prices: prices(60000, 500000, 44500, 260000, 170000),
+            medianNetIncomeLocal: 11500000, internetMbps: 200,
             tagsEn: ['Beach', 'Cafes', 'Affordable', 'Growing nomad scene'],
             tagsZh: ['海滩', '咖啡馆', '性价比高', '游民社区兴起'],
+            sources: [
+                'Numbeo Da Nang cost of living, Dec 2026',
+                'Expat rent derived from local rent ratio (not a verified figure)',
+                'FX: Sina Finance close 2026-12-11'
+            ],
             visa: visa(
                 'Digital nomad / long-stay visa (check official requirements)',
                 '数字游民 / 长期居留签证（以官方要求为准）',
@@ -300,13 +345,18 @@
         city({
             id: 'ho-chi-minh-city', nameEn: 'Ho Chi Minh City', nameZh: '胡志明市',
             countryEn: 'Vietnam', countryZh: '越南', region: 'asia',
-            currency: 'VND', fxToUsd: 0.000039, fxToCny: 0.00028,
-            housingTiers: housing(15000000, 10000000, 28000000, 18000000),
+            currency: 'VND', fxToUsd: 3.834e-05, fxToCny: 0.000257,
+            housingTiers: housing(17550000, 7700000, 32750000, 13850000),
             tiers: tiers([2500000, 7000000, 1000000, 1200000, 1800000, 1000000], 0),
-            prices: prices(35000, 500000, 45000, 300000, 200000),
-            medianNetIncomeLocal: 12000000, internetMbps: 300,
+            prices: prices(52500, 600000, 50000, 260000, 300000),
+            medianNetIncomeLocal: 12400000, internetMbps: 300,
             tagsEn: ['Metropolis', 'Street food', 'Cafes', 'Fast-paced'],
             tagsZh: ['大都市', '街头美食', '咖啡馆', '节奏快'],
+            sources: [
+                'Numbeo Ho Chi Minh City cost of living, Dec 2026',
+                'Expat rent derived from local rent ratio (not a verified figure)',
+                'FX: Sina Finance close 2026-12-11'
+            ],
             visa: visa(
                 'Digital nomad / long-stay visa (check official requirements)',
                 '数字游民 / 长期居留签证（以官方要求为准）',
@@ -317,13 +367,18 @@
         city({
             id: 'kuala-lumpur', nameEn: 'Kuala Lumpur', nameZh: '吉隆坡',
             countryEn: 'Malaysia', countryZh: '马来西亚', region: 'asia',
-            currency: 'MYR', fxToUsd: 0.22, fxToCny: 1.58,
-            housingTiers: housing(3000, 2200, 5500, 3800),
+            currency: 'MYR', fxToUsd: 0.2398, fxToCny: 1.60616,
+            housingTiers: housing(2700, 1450, 4950, 2500),
             tiers: tiers([400, 1200, 200, 300, 500, 250], 0),
-            prices: prices(12, 100, 12, 100, 100),
-            medianNetIncomeLocal: 5000, internetMbps: 300,
+            prices: prices(20, 110, 12.6, 105, 50),
+            medianNetIncomeLocal: 5400, internetMbps: 300,
             tagsEn: ['Modern', 'Food', 'Metro', 'Affordable'],
             tagsZh: ['现代', '美食', '地铁', '性价比高'],
+            sources: [
+                'Numbeo Kuala Lumpur cost of living, Dec 2026',
+                'Expat rent derived from local rent ratio (not a verified figure)',
+                'FX: Sina Finance close 2026-12-11'
+            ],
             visa: visa(
                 'Digital nomad / long-stay visa (check official requirements)',
                 '数字游民 / 长期居留签证（以官方要求为准）',
@@ -334,13 +389,18 @@
         city({
             id: 'tbilisi', nameEn: 'Tbilisi', nameZh: '第比利斯',
             countryEn: 'Georgia', countryZh: '格鲁吉亚', region: 'europe',
-            currency: 'GEL', fxToUsd: 0.37, fxToCny: 2.66,
-            housingTiers: housing(1800, 1200, 3200, 2200),
+            currency: 'GEL', fxToUsd: 0.3912, fxToCny: 2.62023,
+            housingTiers: housing(1800, 1250, 3200, 2300),
             tiers: tiers([250, 700, 100, 180, 300, 120], 0),
-            prices: prices(8, 60, 8, 50, 40),
+            prices: prices(30, 105, 9.67, 47.7, 40),
             medianNetIncomeLocal: 2000, internetMbps: 100,
             tagsEn: ['Old town', 'Cafes', 'Affordable', 'Long-stay friendly'],
             tagsZh: ['老城', '咖啡馆', '性价比高', '适合长住'],
+            sources: [
+                'Numbeo Tbilisi cost of living, Dec 2026',
+                'Expat rent derived from local rent ratio (not a verified figure)',
+                'FX: Sina Finance close 2026-12-11'
+            ],
             visa: visa(
                 'Digital nomad / long-stay visa (check official requirements)',
                 '数字游民 / 长期居留签证（以官方要求为准）',
@@ -363,13 +423,18 @@
         city({
             id: 'valencia', nameEn: 'Valencia', nameZh: '瓦伦西亚',
             countryEn: 'Spain', countryZh: '西班牙', region: 'europe',
-            currency: 'EUR', fxToUsd: 1.08, fxToCny: 7.78,
-            housingTiers: housing(1400, 1000, 2200, 1600),
+            currency: 'EUR', fxToUsd: 1.0759, fxToCny: 7.2063,
+            housingTiers: housing(1350, 1000, 2100, 1600),
             tiers: tiers([150, 420, 40, 120, 200, 60], 0),
-            prices: prices(10, 45, 2.5, 35, 40),
-            medianNetIncomeLocal: 1500, internetMbps: 500,
+            prices: prices(15, 60, 2.34, 29.8, 35),
+            medianNetIncomeLocal: 1700, internetMbps: 500,
             tagsEn: ['Coastal', 'Food', 'Walkable', 'Sunny'],
             tagsZh: ['海滨', '美食', '适合步行', '阳光充足'],
+            sources: [
+                'Numbeo Valencia cost of living, Dec 2026',
+                'Expat rent derived from local rent ratio (not a verified figure)',
+                'FX: Sina Finance close 2026-12-11'
+            ],
             visa: visa(
                 'Digital nomad / long-stay visa (check official requirements)',
                 '数字游民 / 长期居留签证（以官方要求为准）',
@@ -380,13 +445,18 @@
         city({
             id: 'budapest', nameEn: 'Budapest', nameZh: '布达佩斯',
             countryEn: 'Hungary', countryZh: '匈牙利', region: 'europe',
-            currency: 'HUF', fxToUsd: 0.0028, fxToCny: 0.020,
-            housingTiers: housing(280000, 200000, 450000, 300000),
+            currency: 'HUF', fxToUsd: 0.00292372, fxToCny: 0.019583,
+            housingTiers: housing(275000, 210000, 440000, 315000),
             tiers: tiers([40000, 120000, 15000, 35000, 50000, 20000], 0),
-            prices: prices(2000, 15000, 1000, 5000, 10000),
-            medianNetIncomeLocal: 350000, internetMbps: 300,
+            prices: prices(4500, 20500, 1100, 7400, 9000),
+            medianNetIncomeLocal: 610000, internetMbps: 300,
             tagsEn: ['Thermal baths', 'Architecture', 'Cafes', 'EU access'],
             tagsZh: ['温泉', '建筑', '咖啡馆', '欧盟居留'],
+            sources: [
+                'Numbeo Budapest cost of living, Dec 2026',
+                'Expat rent derived from local rent ratio (not a verified figure)',
+                'FX: Sina Finance close 2026-12-11'
+            ],
             visa: visa(
                 'Digital nomad / long-stay visa (check official requirements)',
                 '数字游民 / 长期居留签证（以官方要求为准）',
@@ -397,13 +467,18 @@
         city({
             id: 'bucharest', nameEn: 'Bucharest', nameZh: '布加勒斯特',
             countryEn: 'Romania', countryZh: '罗马尼亚', region: 'europe',
-            currency: 'RON', fxToUsd: 0.22, fxToCny: 1.58,
-            housingTiers: housing(3200, 2300, 5500, 3800),
+            currency: 'RON', fxToUsd: 0.2018, fxToCny: 1.35164,
+            housingTiers: housing(3400, 2300, 5850, 3800),
             tiers: tiers([400, 1300, 150, 300, 450, 200], 0),
-            prices: prices(15, 100, 12, 60, 80),
-            medianNetIncomeLocal: 5000, internetMbps: 500,
+            prices: prices(60, 260, 18.3, 43.6, 100),
+            medianNetIncomeLocal: 6400, internetMbps: 500,
             tagsEn: ['Affordable', 'Architecture', 'Cafes', 'EU access'],
             tagsZh: ['性价比高', '建筑', '咖啡馆', '欧盟居留'],
+            sources: [
+                'Numbeo Bucharest cost of living, Dec 2026',
+                'Expat rent derived from local rent ratio (not a verified figure)',
+                'FX: Sina Finance close 2026-12-11'
+            ],
             visa: visa(
                 'Digital nomad / long-stay visa (check official requirements)',
                 '数字游民 / 长期居留签证（以官方要求为准）',
@@ -414,13 +489,18 @@
         city({
             id: 'mexico-city', nameEn: 'Mexico City', nameZh: '墨西哥城',
             countryEn: 'Mexico', countryZh: '墨西哥', region: 'latam',
-            currency: 'MXN', fxToUsd: 0.055, fxToCny: 0.40,
-            housingTiers: housing(18000, 12000, 30000, 20000),
+            currency: 'MXN', fxToUsd: 0.05021, fxToCny: 0.336303,
+            housingTiers: housing(21000, 14000, 35000, 23500),
             tiers: tiers([2500, 7000, 800, 1500, 2500, 1000], 0),
-            prices: prices(100, 700, 60, 500, 300),
-            medianNetIncomeLocal: 15000, internetMbps: 200,
+            prices: prices(200, 930, 67.5, 555, 360),
+            medianNetIncomeLocal: 20500, internetMbps: 200,
             tagsEn: ['Food', 'Culture', 'Metropolis', 'Cafes'],
             tagsZh: ['美食', '文化', '大都市', '咖啡馆'],
+            sources: [
+                'Numbeo Mexico City cost of living, Dec 2026',
+                'Expat rent derived from local rent ratio (not a verified figure)',
+                'FX: Sina Finance close 2026-12-11'
+            ],
             visa: visa(
                 'Digital nomad / long-stay visa (check official requirements)',
                 '数字游民 / 长期居留签证（以官方要求为准）',
@@ -431,13 +511,18 @@
         city({
             id: 'medellin', nameEn: 'Medellín', nameZh: '麦德林',
             countryEn: 'Colombia', countryZh: '哥伦比亚', region: 'latam',
-            currency: 'COP', fxToUsd: 0.00025, fxToCny: 0.0018,
-            housingTiers: housing(2500000, 1800000, 4500000, 3000000),
+            currency: 'COP', fxToUsd: 0.00028708, fxToCny: 0.001923,
+            housingTiers: housing(3850000, 2100000, 6950000, 3500000),
             tiers: tiers([400000, 1200000, 150000, 300000, 450000, 200000], 0),
-            prices: prices(20000, 120000, 10000, 80000, 150000),
-            medianNetIncomeLocal: 2500000, internetMbps: 200,
+            prices: prices(30000, 150000, 10000, 84500, 190000),
+            medianNetIncomeLocal: 2300000, internetMbps: 200,
             tagsEn: ['Eternal spring', 'Cafes', 'Nomad community', 'Affordable'],
             tagsZh: ['四季如春', '咖啡馆', '游民社区', '性价比高'],
+            sources: [
+                'Numbeo Medellín cost of living, Dec 2026',
+                'Expat rent derived from local rent ratio (not a verified figure)',
+                'FX: Sina Finance close 2026-12-11'
+            ],
             visa: visa(
                 'Digital nomad / long-stay visa (check official requirements)',
                 '数字游民 / 长期居留签证（以官方要求为准）',
@@ -448,13 +533,18 @@
         city({
             id: 'marrakech', nameEn: 'Marrakech', nameZh: '马拉喀什',
             countryEn: 'Morocco', countryZh: '摩洛哥', region: 'africa',
-            currency: 'MAD', fxToUsd: 0.10, fxToCny: 0.72,
-            housingTiers: housing(5500, 4000, 9000, 6500),
+            currency: 'MAD', fxToUsd: 0.098, fxToCny: 0.656397,
+            housingTiers: housing(5450, 3900, 8900, 6350),
             tiers: tiers([1000, 2800, 400, 700, 900, 400], 0),
-            prices: prices(40, 300, 25, 250, 150),
-            medianNetIncomeLocal: 5000, internetMbps: 100,
+            prices: prices(40, 200, 21.3, 355, 300),
+            medianNetIncomeLocal: 4650, internetMbps: 100,
             tagsEn: ['Medina', 'Markets', 'Warm climate', 'Creative'],
             tagsZh: ['老城', '集市', '气候温暖', '创意'],
+            sources: [
+                'Numbeo Marrakech cost of living, Dec 2026',
+                'Expat rent derived from local rent ratio (not a verified figure)',
+                'FX: Sina Finance close 2026-12-11'
+            ],
             visa: visa(
                 'Digital nomad / long-stay visa (check official requirements)',
                 '数字游民 / 长期居留签证（以官方要求为准）',
