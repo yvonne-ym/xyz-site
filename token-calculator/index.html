@@ -915,31 +915,27 @@
         // 阶段2已完成：Token计数 + 成本计算核心逻辑
         // ==============================================
 
-        // cl100k_base 分词器实例；为 null 时使用近似估算
-        let cl100kTokenizer = null;
+        // js-tiktoken 的 getEncoding 函数；为 null 时使用近似估算
+        let getEncodingFn = null;
+        const tokenizerCache = new Map();  // 编码名 → tokenizer 实例，避免重复构建
 
-        // 初始化分词器：优先读取页面已引入的 js-tiktoken，
-        // 若经典脚本未暴露全局变量，则按相同版本动态加载 ESM 构建。
+        // 仅 GPT-4 原始系列与 GPT-3.5 使用 cl100k_base，其余模型使用 o200k_base
+        function resolveEncodingName(model) {
+            if (!model || model.vendor !== 'OpenAI') return 'o200k_base';
+            const id = String(model.id || '').toLowerCase();
+            const CLA100K = /^gpt-4(-turbo|-32k)?$|^gpt-3\.5/;
+            return CLA100K.test(id) ? 'cl100k_base' : 'o200k_base';
+        }
+
+        // 动态加载本地 ESM 构建，仅保存函数引用，按当前模型延迟构建分词器
         async function initTokenizer() {
-            const lib = window.jsTiktoken || window.tiktoken || window.js_tiktoken;
-
-            if (lib && typeof lib.getEncoding === 'function') {
-                try {
-                    cl100kTokenizer = lib.getEncoding('cl100k_base');
-                    recalculateAll();
-                    return;
-                } catch (error) {
-                    console.warn('[Token] cl100k_base 初始化失败，尝试重新加载分词库：', error);
-                }
-            }
-
             try {
                 const module = await import('../assets/lib/js-tiktoken.esm.js');
                 const getEncoding = module.getEncoding || (module.default && module.default.getEncoding);
                 if (typeof getEncoding !== 'function') {
                     throw new Error('getEncoding 不可用');
                 }
-                cl100kTokenizer = getEncoding('cl100k_base');
+                getEncodingFn = getEncoding;
                 recalculateAll();
             } catch (error) {
                 // 降级：1000 英文字符 ≈ 600 Token
@@ -952,9 +948,17 @@
         function countTokens(text) {
             if (!text) return 0;
 
-            if (cl100kTokenizer && typeof cl100kTokenizer.encode === 'function') {
+            if (getEncodingFn) {
                 try {
-                    return cl100kTokenizer.encode(text).length;
+                    const select = document.getElementById('modelSelect');
+                    const model = MODEL_PRICING.find(m => m.id === select.value) || MODEL_PRICING[0];
+                    const name = resolveEncodingName(model);
+                    let enc = tokenizerCache.get(name);
+                    if (!enc) {
+                        enc = getEncodingFn(name);
+                        tokenizerCache.set(name, enc);
+                    }
+                    return enc.encode(text).length;
                 } catch (error) {
                     console.warn('[Token] 分词失败，本次使用近似估算：', error);
                 }
