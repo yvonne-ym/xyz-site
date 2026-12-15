@@ -10,3 +10,5 @@ token-calculator/.trae/
 .vscode/
 
 # 本地私有脚本（如果需要入库就删掉这行）
+
+node_modules/

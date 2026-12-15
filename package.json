@@ -1,0 +1,25 @@
+{
+  "name": "xyz-site",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build:css": "tailwindcss -i ./assets/input.css -o ./assets/app.css --minify",
+    "watch:css": "tailwindcss -i ./assets/input.css -o ./assets/app.css --watch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yvonne-ym/xyz-site.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/yvonne-ym/xyz-site/issues"
+  },
+  "homepage": "https://github.com/yvonne-ym/xyz-site#readme",
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  }
+}
